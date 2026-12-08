@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 
+#include <espsand/sim/ecology_scenes.hpp>
 #include <espsand/sim/materials.hpp>
 
 namespace espsand::render {
@@ -97,11 +98,24 @@ LinearRgb shade_cell(const sim::Cell& cell, const MaterialStyle& style) noexcept
     color.b += static_cast<std::uint32_t>(cell.aux) * 6U;
   }
 
+  if (cell.material == sim::MaterialId::kRoot || cell.material == sim::MaterialId::kMycelium) {
+    // aux records real recent resource uptake. Keep this restrained and inside the ordinary
+    // domain; a root is not an emissive source merely because it is metabolically active.
+    color.g += static_cast<std::uint32_t>(cell.aux) * 2U;
+  }
+
   const std::uint32_t heat =
       cell.temperature > 0 ? std::min<std::uint32_t>(cell.temperature, 2048U) : 0U;
   color.r += heat;
   color.g += heat / 2U;
   color.b += heat / 8U;
+  const auto* material = sim::material_info(cell.material);
+  if (material != nullptr && material->category == sim::MaterialCategory::kBiomass &&
+      (cell.flags & sim::kEcologyDormantFlag) != 0U) {
+    color.r /= 4U;
+    color.g /= 4U;
+    color.b /= 4U;
+  }
   return color;
 }
 
@@ -188,8 +202,18 @@ sim::MaterialId dominant_material_for_block(const sim::World& world, std::size_t
   return dominant;
 }
 
+sim::MaterialId cached_dominant(
+    const sim::World& world, std::array<sim::MaterialId, io::kMatrixPixels>& dominant,
+    std::size_t out_x, std::size_t out_y) noexcept {
+  auto& entry = dominant[out_y * io::kMatrixWidth + out_x];
+  if (entry == sim::MaterialId::kCount) {
+    entry = dominant_material_for_block(world, out_x, out_y);
+  }
+  return entry;
+}
+
 std::uint8_t same_material_neighbors(
-    const std::array<sim::MaterialId, io::kMatrixPixels>& dominant, std::size_t out_x,
+    const sim::World& world, std::array<sim::MaterialId, io::kMatrixPixels>& dominant, std::size_t out_x,
                                      std::size_t out_y, sim::MaterialId material) noexcept {
   constexpr std::array<std::array<int, 2>, 4> kDirections{{
       {{1, 0}},
@@ -206,8 +230,8 @@ std::uint8_t same_material_neighbors(
         neighbor_y >= static_cast<int>(io::kMatrixHeight)) {
       continue;
     }
-    if (dominant[static_cast<std::size_t>(neighbor_y) * io::kMatrixWidth +
-                 static_cast<std::size_t>(neighbor_x)] == material) {
+    if (cached_dominant(world, dominant, static_cast<std::size_t>(neighbor_x),
+                         static_cast<std::size_t>(neighbor_y)) == material) {
       ++count;
     }
   }
@@ -235,7 +259,7 @@ std::uint16_t motion_for_block(const sim::World& world, std::size_t out_x, std::
 }
 
 std::uint16_t structural_scale_q8(const sim::World& world,
-    const std::array<sim::MaterialId, io::kMatrixPixels>& dominant, std::size_t out_x,
+    std::array<sim::MaterialId, io::kMatrixPixels>& dominant, std::size_t out_x,
                                   std::size_t out_y, sim::MaterialId material) noexcept {
   if (!structural_material(material)) {
     return 256U;
@@ -243,7 +267,7 @@ std::uint16_t structural_scale_q8(const sim::World& world,
   constexpr std::array<std::uint16_t, 4> kGrainScale{{238U, 248U, 258U, 268U}};
   const std::size_t phase =
       (out_x * 3U + out_y * 5U + sim::material_index(material) * 7U) % kGrainScale.size();
-  const std::uint8_t same_neighbors = same_material_neighbors(dominant, out_x, out_y, material);
+  const std::uint8_t same_neighbors = same_material_neighbors(world, dominant, out_x, out_y, material);
   const std::uint16_t edge_bonus = static_cast<std::uint16_t>((4U - same_neighbors) * 5U);
   const std::uint16_t motion_bonus =
       std::min<std::uint16_t>(18U, motion_for_block(world, out_x, out_y, material) / 3U);
@@ -391,13 +415,7 @@ RenderResult WorldRenderer::render(const sim::World& world,
   }
   RenderResult result{};
   std::array<sim::MaterialId, io::kMatrixPixels> dominant_materials{};
-  if (config.mode == RenderMode::kBeauty) {
-    for (std::size_t y = 0; y < io::kMatrixHeight; ++y) {
-      for (std::size_t x = 0; x < io::kMatrixWidth; ++x) {
-        dominant_materials[y * io::kMatrixWidth + x] = dominant_material_for_block(world, x, y);
-      }
-    }
-  }
+  dominant_materials.fill(sim::MaterialId::kCount);
 
   for (std::size_t out_y = 0; out_y < io::kMatrixHeight; ++out_y) {
     for (std::size_t out_x = 0; out_x < io::kMatrixWidth; ++out_x) {
@@ -419,7 +437,8 @@ RenderResult WorldRenderer::render(const sim::World& world,
         for (std::size_t local_x = 0; local_x < 2U; ++local_x) {
           const sim::Cell* cell = world.try_cell(static_cast<int>(base_x + local_x),
                                                  static_cast<int>(base_y + local_y));
-          if (cell == nullptr) {
+          if (cell == nullptr ||
+              (config.mode == RenderMode::kBeauty && cell->material == sim::MaterialId::kEmpty)) {
             continue;
           }
 
@@ -492,7 +511,7 @@ RenderResult WorldRenderer::render(const sim::World& world,
       aggregate.b /= total_mass;
       scale_color_q8(aggregate, coverage_scale_q8(occupied_samples));
 
-      const sim::MaterialId dominant = dominant_materials[output_index];
+      const sim::MaterialId dominant = cached_dominant(world, dominant_materials, out_x, out_y);
       scale_color_q8(aggregate,
                      structural_scale_q8(world, dominant_materials, out_x, out_y, dominant));
 

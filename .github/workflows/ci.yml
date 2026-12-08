@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: espsand-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLATFORMIO_SETTING_ENABLE_TELEMETRY: "no"
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -17,6 +24,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,7 +36,58 @@ jobs:
           cache-dependency-path: requirements-dev.txt
 
       - name: Install pinned development tools
-        run: python -m pip install -r requirements-dev.txt
+        run: python -m pip install -r requirements-dev.txt -r requirements-preview.txt
 
       - name: Run reproducible verification
         run: python tools/ci.py
+
+      - name: Capture native scene sequences
+        run: python tools/capture_preview.py --output .build/captures --ticks 0,60,180,600,1800 --pattern handling --animate
+
+      - name: Package exact-source firmware
+        run: python tools/package_firmware.py
+
+      - name: Upload firmware and native captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: espsand-firmware-and-captures-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            .build/delivery/
+            .build/captures/
+          retention-days: 30
+
+  offline-evaluator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out exact source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned official Emscripten SDK
+        run: |
+          git clone --depth 1 --branch 3.1.74 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/espsand-emsdk"
+          "$RUNNER_TEMP/espsand-emsdk/emsdk" install 3.1.74
+          "$RUNNER_TEMP/espsand-emsdk/emsdk" activate 3.1.74
+
+      - name: Build and qualify offline evaluator
+        run: |
+          source "$RUNNER_TEMP/espsand-emsdk/emsdk_env.sh"
+          python tools/build_wasm.py --output .build/wasm
+          python tools/test_wasm.py --build-dir .build/wasm --output .build/wasm/parity.json
+
+      - name: Upload standalone evaluator and parity evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: espsand-offline-evaluator-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            .build/wasm/index.html
+            .build/wasm/build.json
+            .build/wasm/parity.json
+          retention-days: 30

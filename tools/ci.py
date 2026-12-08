@@ -21,6 +21,7 @@ def main() -> int:
     python = sys.executable
     run("format", [python, "tools/format.py", "--check"])
     run("host tests", [python, "-m", "platformio", "test", "-e", "native"])
+    run("native evaluator and replay boundary", [python, "tools/test_preview.py"])
     run("ESP32-S3 firmware compile", [python, "-m", "platformio", "run", "-e", "esp32s3"])
     run(
         "ESP32-S3 minimal bringup compile",

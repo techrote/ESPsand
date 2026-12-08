@@ -6,6 +6,7 @@
 
 #include <espsand/render/scene_effects.hpp>
 #include <espsand/render/scene_presentation.hpp>
+#include <espsand/sim/ecology_scenes.hpp>
 #include <espsand/sim/model.hpp>
 
 namespace {
@@ -236,6 +237,29 @@ void test_only_real_biofilm_activity_changes_its_palette() {
   TEST_ASSERT_TRUE(b.r <= 127U && b.g <= 127U && b.b <= 127U);
 }
 
+void test_dormant_biomass_is_dim_and_legacy_moss_flags_are_unchanged() {
+  WorldRenderer renderer;
+  constexpr std::array<MaterialId, 5> biology{{MaterialId::kMoss, MaterialId::kRoot,
+                                               MaterialId::kMycelium, MaterialId::kAlgae,
+                                               MaterialId::kBiofilm}};
+  for (const auto material : biology) {
+    Cell active = matter(material);
+    active.aux = 80U;
+    Cell dormant = active;
+    dormant.flags = espsand::sim::kEcologyDormantFlag;
+    const auto awake_colour = renderer.inspect_cell(active);
+    const auto asleep_colour = renderer.inspect_cell(dormant);
+    TEST_ASSERT_TRUE(asleep_colour.r + asleep_colour.g + asleep_colour.b <
+                     awake_colour.r + awake_colour.g + awake_colour.b);
+    TEST_ASSERT_TRUE(asleep_colour.r <= 127U && asleep_colour.g <= 127U && asleep_colour.b <= 127U);
+  }
+  Cell moss = matter(MaterialId::kMoss);
+  const auto unflagged = renderer.inspect_cell(moss);
+  moss.flags = 1U;
+  const auto legacy = renderer.inspect_cell(moss);
+  TEST_ASSERT_EQUAL_MEMORY(&unflagged, &legacy, sizeof(unflagged));
+}
+
 void test_projection_and_all_overlays_are_limited_together() {
   World world;
   for (std::size_t i = 0; i < espsand::sim::kWorldCapacity; ++i) {
@@ -274,6 +298,7 @@ int main(int, char**) {
   RUN_TEST(test_optional_subpixel_projection_exposes_half_led_motion);
   RUN_TEST(test_new_material_palette_is_visible_and_ordinary);
   RUN_TEST(test_only_real_biofilm_activity_changes_its_palette);
+  RUN_TEST(test_dormant_biomass_is_dim_and_legacy_moss_flags_are_unchanged);
   RUN_TEST(test_projection_and_all_overlays_are_limited_together);
   return UNITY_END();
 }

@@ -102,6 +102,31 @@ void test_superheated_oil_ignites_then_expires() {
   TEST_ASSERT_EQUAL_UINT16(1, world.totals().cell_count[material_index(MaterialId::kSmoke)]);
 }
 
+void test_attached_flame_conducts_a_finite_wax_front() {
+  World burning;
+  for (int y = 9; y <= 13; ++y) {
+    burning.set_cell(8, y, cell(MaterialId::kWax, 100));
+  }
+  World cold = burning;
+  burning.set_cell(8, 14, cell(MaterialId::kFire, 1200, 24));
+  unsigned attached = 0U;
+  unsigned phases = 0U;
+  unsigned reactions = 0U;
+  for (unsigned tick = 0; tick < 180U; ++tick) {
+    const auto stats = step(burning, tick, gravity());
+    step(cold, tick, gravity());
+    attached += stats.attached_flame_ticks;
+    phases += stats.phase_changes;
+    reactions += stats.reactions_applied;
+  }
+  TEST_ASSERT_TRUE(attached > 0U);
+  TEST_ASSERT_TRUE(phases >= 2U);
+  TEST_ASSERT_TRUE(reactions > 0U);
+  TEST_ASSERT_TRUE(burning.totals().cell_count[material_index(MaterialId::kWax)] < 4U);
+  TEST_ASSERT_EQUAL_UINT16(5, cold.totals().cell_count[material_index(MaterialId::kWax)]);
+  TEST_ASSERT_EQUAL_UINT16(0, burning.totals().cell_count[material_index(MaterialId::kFire)]);
+}
+
 void test_crystal_front_requires_seed_and_cannot_cascade_in_one_tick() {
   World world;
   world.set_cell(3, 5, cell(MaterialId::kCrystal));
@@ -283,6 +308,7 @@ int main(int, char**) {
   RUN_TEST(test_freeze_melt_uses_separated_thresholds);
   RUN_TEST(test_wax_melts_and_remembers_origin_without_freezing_ordinary_oil);
   RUN_TEST(test_superheated_oil_ignites_then_expires);
+  RUN_TEST(test_attached_flame_conducts_a_finite_wax_front);
   RUN_TEST(test_crystal_front_requires_seed_and_cannot_cascade_in_one_tick);
   RUN_TEST(test_crystal_dissolution_requires_sustained_water_contact);
   RUN_TEST(test_cold_steam_condenses_but_trapped_smoke_is_finite);

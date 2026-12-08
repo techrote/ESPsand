@@ -113,6 +113,7 @@ struct DynamicsStats {
   std::uint16_t inertia_moves = 0;
   std::uint16_t disturbance_moves = 0;
   std::uint16_t cohesive_holds = 0;
+  std::uint16_t attached_flame_ticks = 0;
   std::uint16_t granular_slips = 0;
   std::uint16_t phase_changes = 0;
   std::uint16_t crystals_grown = 0;

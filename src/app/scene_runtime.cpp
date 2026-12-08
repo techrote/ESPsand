@@ -92,7 +92,9 @@ void SceneRuntime::tick() {
   const auto simulation_due = sim_deadline_.poll(now_us);
   if (simulation_due.due) {
     skipped_sim_ticks_ += simulation_due.skipped;
-    run_simulation_tick(now_us);
+    // Sensor adapters timestamp after acquisition. Consume against the later clock so a
+    // successful I2C read cannot look future-dated relative to the loop-start deadline time.
+    run_simulation_tick(clock_.now_us());
   }
 
   if (render_deadline_.poll(now_us).due) {

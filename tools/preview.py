@@ -40,17 +40,21 @@ def build_library(force=False):
         digest.update(path.read_bytes())
     fingerprint = digest.hexdigest()
     suffix = ".dll" if os.name == "nt" else ".dylib" if sys.platform == "darwin" else ".so"
-    target = BUILD / ("espsand_preview" + suffix)
-    stamp = BUILD / "source.sha256"
-    if force or not target.exists() or not stamp.exists() or stamp.read_text() != fingerprint:
+    compiler_version = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]
+    build_key = hashlib.sha256((fingerprint + compiler + compiler_version + "c++17-O2").encode()).hexdigest()[:16]
+    # Immutable library names keep an open preview safe while a new source revision is built.
+    target = BUILD / ("espsand_preview-" + build_key + suffix)
+    if force or not target.exists():
         BUILD.mkdir(parents=True, exist_ok=True)
         command = [compiler, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
         command += ["-shared"] if os.name == "nt" else ["-shared", "-fPIC"]
         command += ["-I" + str(ROOT / "lib" / "espsand_core" / "include")]
         command += [str(p) for p in sources] + ["-o", str(target)]
         print("Building native firmware-core preview…", file=sys.stderr)
+        temporary = target.with_name(target.stem + "-building" + suffix)
+        command[-1] = str(temporary)
         subprocess.run(command, cwd=ROOT, check=True)
-        stamp.write_text(fingerprint)
+        temporary.replace(target)
     return target, fingerprint
 
 
@@ -61,8 +65,11 @@ class NativeCore:
         self.lib.espsand_preview_create.argtypes = [ctypes.c_uint, ctypes.c_uint64]
         self.lib.espsand_preview_create.restype = ctypes.c_void_p
         self.lib.espsand_preview_destroy.argtypes = [ctypes.c_void_p]
+        self.lib.espsand_preview_destroy.restype = None
         self.lib.espsand_preview_reset.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint64]
+        self.lib.espsand_preview_reset.restype = None
         self.lib.espsand_preview_step.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_uint]
+        self.lib.espsand_preview_step.restype = None
         self.lib.espsand_preview_snapshot.argtypes = [ctypes.c_void_p]
         self.lib.espsand_preview_snapshot.restype = ctypes.c_char_p
         self.lib.espsand_preview_catalogue.restype = ctypes.c_char_p
@@ -100,16 +107,9 @@ class Session:
         self.core.lib.espsand_preview_reset(self.handle, scene, seed)
 
     def step(self, controls=None, count=1):
-        count = int(count)
-        if not 0 <= count <= 600:
+        if isinstance(count, bool) or not isinstance(count, int) or not 0 <= count <= 600:
             raise ValueError("Steps must be between 0 and 600 per request")
-        controls = controls or {}
-        unknown = set(controls) - set(FIELDS)
-        if unknown:
-            raise ValueError("Unknown input field: " + sorted(unknown)[0])
-        values = [float(controls.get(key, DEFAULT_INPUT[key])) for key in FIELDS]
-        if not all(math.isfinite(value) for value in values):
-            raise ValueError("Input values must be finite")
+        values = validate_input(controls)
         data = (ctypes.c_float * len(FIELDS))(*values)
         self.core.lib.espsand_preview_step(self.handle, data, count)
         self.last_used = time.monotonic()
@@ -119,10 +119,25 @@ class Session:
 
 
 def parse_seed(value):
+    if isinstance(value, bool) or not isinstance(value, (str, int)):
+        raise ValueError("Seed must be an unsigned 64-bit integer string or integer")
     seed = int(value, 0) if isinstance(value, str) and value.lower().startswith("0x") else int(value)
     if not 0 <= seed <= 0xffffffffffffffff:
         raise ValueError("Seed must be an unsigned 64-bit integer")
     return seed
+
+
+def validate_input(controls):
+    controls = {} if controls is None else controls
+    if not isinstance(controls, dict):
+        raise ValueError("Each input frame must be an object")
+    unknown = set(controls) - set(FIELDS)
+    if unknown:
+        raise ValueError("Unknown input field: " + sorted(unknown)[0])
+    values = [float(controls.get(key, DEFAULT_INPUT[key])) for key in FIELDS]
+    if not all(math.isfinite(value) and abs(value) <= 1e30 for value in values):
+        raise ValueError("Input values must be finite and representable as floats")
+    return values
 
 
 def serve(core, port):
@@ -185,6 +200,10 @@ def serve(core, port):
                     if sequence is not None:
                         if not isinstance(sequence, list) or len(sequence) > 600:
                             raise ValueError("Trace chunk must contain at most 600 frames")
+                        # Validate the complete chunk before any mutation, so an invalid later
+                        # frame cannot partially advance a replay and then return an error.
+                        for frame in sequence:
+                            validate_input(frame)
                         for frame in sequence:
                             session.step(frame)
                     else:
@@ -196,11 +215,11 @@ def serve(core, port):
                 else:
                     return self.respond(404, {"error": "Unknown operation"})
                 self.respond(200, {"state": session.snapshot()})
-            except (ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
+            except (ValueError, TypeError, KeyError, OverflowError) as error:
                 self.respond(400, {"error": str(error)})
 
         def log_message(self, fmt, *args):
-            if args and str(args[1]) not in ("200", "304"):
+            if len(args) < 2 or str(args[1]) not in ("200", "304"):
                 super().log_message(fmt, *args)
 
     server = HTTPServer(("127.0.0.1", port), Handler)

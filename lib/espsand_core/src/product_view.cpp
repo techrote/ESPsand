@@ -57,9 +57,9 @@ constexpr std::array<SceneDescription, 20> kDescriptions{{
      "Tilt and rain alter the habitat. Shake scatters organisms and damages their food."},
     {"Floating Colonies", "Ecology",
      "Coherent swimming colonies seek resources, gather and enter dormancy.",
-     "Tilt their environment and tap to disturb a group. Touch changes the local resource supply."},
+     "Tilt their environment and tap to disturb a group. Touch changes the local moisture supply."},
     {"Lichen Mutualism", "Ecology",
-     "Algal carbon and fungal minerals sustain a shared, resource-limited colony.",
+     "Phototrophic carbon and fungal minerals sustain a shared, resource-limited colony.",
      "Rain assists recovery. Disturb one patch and watch how local resources affect both "
      "partners."},
     {"Spore Succession", "Ecology",

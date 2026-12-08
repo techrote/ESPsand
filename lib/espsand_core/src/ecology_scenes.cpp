@@ -586,8 +586,10 @@ void EcologyScene::update_biomass(EcologyTickContext context, EcologySceneStats&
         continue;
       }
       state_.maturity[index] = add_byte(state_.maturity[index], 1U);
-      const bool wet = state_.moisture[index] >= 18U;
       const bool was_dormant = (cell->flags & kEcologyDormantFlag) != 0U;
+      // Distinct thresholds keep a drying cell from flickering between active and dormant
+      // each physiology tick. A dormant colony needs a meaningful moisture recovery.
+      const bool wet = state_.moisture[index] >= (was_dormant ? 28U : 14U);
       const bool hot = cell->temperature > 420;
       if (!wet || hot) {
         cell->flags |= kEcologyDormantFlag;
@@ -708,6 +710,9 @@ void EcologyScene::update_organisms(EcologyTickContext context, EcologySceneStat
     if (organism.age != std::numeric_limits<std::uint16_t>::max()) {
       ++organism.age;
     }
+    if (organism.recovery_ticks != 0U) {
+      --organism.recovery_ticks;
+    }
     const std::size_t local_index = organism_index(organism);
     Cell* local_cell = context.world.try_cell_index(local_index);
     if (organism.kind == MicroorganismKind::kSpore) {
@@ -758,7 +763,7 @@ void EcologyScene::update_organisms(EcologyTickContext context, EcologySceneStat
                       distance_q8(organism, prey) < 2304;
         }
       }
-      if (suitable && context.tick % 24U == 0U) {
+      if (suitable && organism.recovery_ticks == 0U && context.tick % 24U == 0U) {
         organism.dormant = false;
         organism.energy = 56;
         state_.nutrient[local_index] = subtract_byte(state_.nutrient[local_index], 24U);
@@ -793,6 +798,7 @@ void EcologyScene::update_organisms(EcologyTickContext context, EcologySceneStat
         if (nearest < 224 && context.tick % 24U == 0U && context.event_budget.try_consume()) {
           prey.dormant = true;
           prey.energy = 0;
+          prey.recovery_ticks = 72;
           give_energy(organism, 52);
           const std::size_t prey_index = organism_index(prey);
           state_.nutrient[prey_index] = add_byte(state_.nutrient[prey_index], 16U);
@@ -925,6 +931,7 @@ void EcologyScene::update_organisms(EcologyTickContext context, EcologySceneStat
 
     if (organism.energy == 0U) {
       organism.dormant = true;
+      organism.recovery_ticks = 120;
       organism.heading_x = 0;
       organism.heading_y = 0;
       ++stats.dormant;
@@ -1059,6 +1066,23 @@ void EcologyScene::disturb(EcologyTickContext context, EcologySceneStats& stats)
     }
     organism.heading_x = static_cast<std::int8_t>(static_cast<int>(context.prng.bounded(49U)) - 24);
     organism.heading_y = static_cast<std::int8_t>(static_cast<int>(context.prng.bounded(49U)) - 24);
+    // One deliberate, cooldown-gated disturbance moves a marker by at most 1.5 logical cells
+    // per axis. A velocity-only perturbation was subpixel-small and optically indistinct.
+    const auto displaced_x = static_cast<std::uint16_t>(
+        std::clamp(static_cast<int>(organism.x_q8) + organism.heading_x * 16, 0, 3840));
+    const auto displaced_y = static_cast<std::uint16_t>(
+        std::clamp(static_cast<int>(organism.y_q8) + organism.heading_y * 16, 0, 3840));
+    const Cell* landing =
+        context.world.try_cell(cell_coordinate(displaced_x), cell_coordinate(displaced_y));
+    if (landing != nullptr && landing->material != MaterialId::kWall &&
+        landing->material != MaterialId::kCrust && landing->material != MaterialId::kLava &&
+        landing->material != MaterialId::kFire) {
+      if (displaced_x != organism.x_q8 || displaced_y != organism.y_q8) {
+        ++stats.moved;
+      }
+      organism.x_q8 = displaced_x;
+      organism.y_q8 = displaced_y;
+    }
     if (organism.kind == MicroorganismKind::kSpore) {
       organism.dormant = false;
       organism.y_q8 =
@@ -1142,8 +1166,8 @@ bool EcologyScene::invariants_hold(const World& world) const noexcept {
   for (const Microorganism& organism : state_.organisms) {
     if (organism.kind > MicroorganismKind::kSpore || organism.x_q8 > kMaximumPositionQ8 ||
         organism.y_q8 > kMaximumPositionQ8 || organism.energy > kMaximumOrganismEnergy ||
-        organism.heading_x < -48 || organism.heading_x > 48 || organism.heading_y < -48 ||
-        organism.heading_y > 48) {
+        organism.recovery_ticks > 120U || organism.heading_x < -48 || organism.heading_x > 48 ||
+        organism.heading_y < -48 || organism.heading_y > 48) {
       return false;
     }
     active += organism.active ? 1U : 0U;
@@ -1180,6 +1204,7 @@ std::uint64_t EcologyScene::state_hash() const noexcept {
     add_byte_to_hash(static_cast<std::uint8_t>(organism.heading_y));
     add_word(organism.age);
     add_byte_to_hash(organism.energy);
+    add_byte_to_hash(organism.recovery_ticks);
     add_byte_to_hash(static_cast<std::uint8_t>(organism.kind));
     add_byte_to_hash(organism.active ? 1U : 0U);
     add_byte_to_hash(organism.dormant ? 1U : 0U);

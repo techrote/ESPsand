@@ -307,6 +307,19 @@ void transport(World& world, const InputFrame& frame, std::uint64_t tick, WorkBu
       continue;
     }
 
+    if (config.advanced && cell->material == MaterialId::kFire && stats.disturbance_q8 < 128U) {
+      const Cell* fuel = world.try_cell(static_cast<int>(index % kWorldWidth) + primary_dx,
+                                        static_cast<int>(index / kWorldWidth) + primary_dy);
+      if (fuel != nullptr && fuel->material == MaterialId::kWax) {
+        // A flame touching the solid fuel above it remains attached until conduction
+        // melts that contact. It is still finite fuel with a finite flame lifetime;
+        // handling can detach it. This stylized boundary condition makes a staged
+        // melt/ignition front observable without scripting a scene-specific flame.
+        ++stats.attached_flame_ticks;
+        continue;
+      }
+    }
+
     if (!mobility_allows(info->lateral_mobility, stats.disturbance_q8, tick, index, 2U,
                          config.advanced)) {
       continue;
@@ -515,7 +528,7 @@ void react(World& world, WorkBudget& event_budget, WorkBudget& reaction_budget,
   }
 }
 
-void exchange_heat(World& world, DynamicsStats& stats) noexcept {
+void exchange_heat(World& world, const DynamicsConfig& config, DynamicsStats& stats) noexcept {
   std::array<std::int32_t, kWorldCapacity> deltas{};
 
   for (std::size_t y = 0; y < kWorldHeight; ++y) {
@@ -545,8 +558,16 @@ void exchange_heat(World& world, DynamicsStats& stats) noexcept {
 
         const std::int32_t difference = static_cast<std::int32_t>(second->temperature) -
                                         static_cast<std::int32_t>(first->temperature);
-        const std::uint32_t conductivity =
+        std::uint32_t conductivity =
             std::min(first_info->thermal_conductivity, second_info->thermal_conductivity);
+        if (config.advanced &&
+            ((first->material == MaterialId::kFire && second->material == MaterialId::kWax) ||
+             (second->material == MaterialId::kFire && first->material == MaterialId::kWax))) {
+          // A dimensionless flame/fuel contact coupling represents local radiant
+          // heating as well as conduction. The pair still receives opposite heat
+          // deltas; energy is released only by the separate finite fuel reaction.
+          conductivity = 64U;
+        }
         if (difference == 0 || conductivity == 0U) {
           continue;
         }
@@ -739,7 +760,7 @@ DynamicsStats DynamicsEngine::step(World& world, const InputFrame& input, std::u
   transport(world, frame, tick, event_budget, config, stats);
   update_fire_lifecycle(world, config, populations, stats);
   react(world, event_budget, reaction_budget, config, populations, stats);
-  exchange_heat(world, stats);
+  exchange_heat(world, config, stats);
   if (config.advanced) {
     update_phases(world, frame, tick, config, populations, reaction_budget, stats);
   }

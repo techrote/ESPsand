@@ -46,6 +46,7 @@ struct Microorganism {
   std::int8_t heading_y = 0;
   std::uint16_t age = 0;
   std::uint8_t energy = 0;
+  std::uint8_t recovery_ticks = 0;
   MicroorganismKind kind = MicroorganismKind::kGrazer;
   bool active = false;
   bool dormant = false;

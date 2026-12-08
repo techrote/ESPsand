@@ -9,6 +9,7 @@ const oneShots = ["shake", "motion", "tap", "combo", "combo_event", "noise", "no
 const title = (s) => s.replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
 function fail(error) { $("error").textContent = error.message || String(error); $("error").hidden = false; playing = false; $("play").textContent = "Play"; }
 async function api(path, body) {
+  if(window.ESPSAND_LOCAL) return await window.ESPSAND_LOCAL.request(path,body);
   const response = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
@@ -49,7 +50,7 @@ function draw() {
   $("tick").textContent=`tick ${state.tick.toLocaleString()}`;$("hash").textContent=state.hash;
   $("mean-us").textContent=state.stats.mean_step_us.toFixed(1);$("max-us").textContent=state.stats.max_step_us.toFixed(1);
   $("load").textContent=state.stats.frame_load.toLocaleString();$("population").textContent=state.stats.occupied;
-  $("status").textContent=state.valid?`${playing?"Running":"Paused"} · native core · ${state.stats.limited?"load limited":"within budget"}`:"Invariant failure";
+  $("status").textContent=state.valid?`${playing?"Running":"Paused"} · ${catalogue.runtime || "native core"} · ${state.stats.limited?"load limited":"within budget"}`:"Invariant failure";
   $("status-light").style.background=state.valid?"var(--accent)":"#ff7777";
   $("materials").replaceChildren(...state.population.map((count,i)=>{if(!count||i===0)return null;const el=document.createElement("span");el.className="material-chip";el.textContent=catalogue.materials[i]?.name||`id ${i}`;const b=document.createElement("b");b.textContent=count;el.append(b);return el;}).filter(Boolean));
   $("diagnostics").textContent=JSON.stringify({hash:state.hash,valid:state.valid,seed:state.seed,...state.stats},null,2);
@@ -64,9 +65,10 @@ function drawTilt() {
   $("gravity-label").textContent=`x ${controls.gravity_x.toFixed(2)} / y ${controls.gravity_y.toFixed(2)}`;
 }
 function tiltEvent(event) {const rect=$("tilt").getBoundingClientRect();let x=((event.clientX-rect.left)/rect.width*256-128)/75,y=((event.clientY-rect.top)/rect.height*192-96)/75;const length=Math.hypot(x,y);controls.gravity_magnitude=Math.min(1,length);if(length>0){x/=length;y/=length;}controls.gravity_x=x;controls.gravity_y=y;drawTilt();}
-function inputFrame(){const f={...controls};if($("sensor-failure").checked){f.gravity_x=0;f.gravity_y=1;f.gravity_magnitude=1;f.gravity_confidence=.5;f.shake=f.motion=f.tap=f.spin=0;}oneShots.forEach(k=>controls[k]=0);return f;}
+function inputFrame(){const f={...controls};if($("sensor-failure").checked){f.gravity_confidence=0;f.shake=f.motion=f.tap=f.spin=0;}oneShots.forEach(k=>controls[k]=0);return f;}
 function playLabel(){ $("play").textContent=playing?"Pause":"Play"; }
-async function advance(count) {
+async function advance(count, exact=false) {
+  if(exact) while(busy) await new Promise(resolve=>setTimeout(resolve,5));
   if(busy || !session || count<1) return;
   busy=true;
   try {
@@ -78,13 +80,13 @@ async function advance(count) {
 }
 function stopRecording(){recording=false;$("record").textContent="Record from reset";$("record").classList.remove("active");$("export").disabled=!trace?.frames.length;}
 async function reset(scene=Number($("scene").value),seed=$("seed").value,keepTrace=false){
-  if(busy)return false;busy=true;
+  while(busy) await new Promise(resolve=>setTimeout(resolve,5));busy=true;
   try {if(!keepTrace)stopRecording();state=(await api("/api/reset",{session,scene,seed})).state;$("scene").value=state.scene;$("seed").value=state.seed;accumulator=0;oneShots.forEach(k=>controls[k]=0);
     const meta=catalogue.scenes.find(s=>s.id===state.scene);$("world-title").textContent=meta.title || title(meta.name);$("world-description").textContent=meta.description || "A sparse, evolving world in the shared firmware core.";$("world-interaction").textContent=meta.interaction || "Tilt changes gravity. Shake and tap disturb the world; hold the edge control for a local intervention.";draw();return true;
   }catch(e){fail(e);return false;}finally{busy=false;}
 }
 $("play").onclick=()=>{playing=!playing;accumulator=0;playLabel();draw();};
-$("step").onclick=()=>{playing=false;playLabel();advance(1);};$("step60").onclick=()=>{playing=false;playLabel();advance(60);};
+$("step").onclick=()=>{playing=false;playLabel();advance(1,true);};$("step60").onclick=()=>{playing=false;playLabel();advance(60,true);};
 $("reset").onclick=()=>reset();$("scene").onchange=()=>reset();$("seed").onchange=()=>reset();
 $("next").onclick=()=>{if(!state)return;const index=catalogue.scenes.findIndex(s=>s.id===state.scene);reset(catalogue.scenes[(index+1)%catalogue.scenes.length].id,((BigInt(state.seed)+1n)&0xffffffffffffffffn).toString());};
 $("shake").onclick=()=>{controls.shake=1;controls.motion=1;};$("tap").onclick=()=>controls.tap=1;$("combo").onclick=()=>{controls.combo=1;controls.combo_event=1;};
