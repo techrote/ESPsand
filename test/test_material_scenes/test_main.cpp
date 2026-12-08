@@ -203,6 +203,18 @@ void test_invalid_kind_and_nonfinite_input_degrade_deterministically() {
   }
   TEST_ASSERT_TRUE(invalid.scene.invariants_hold(invalid.world));
 }
+
+void test_source_placement_consumes_exactly_one_draw_for_each_request() {
+  for (const auto& request : {std::array<unsigned, 2>{3U, 96U}, {3U, 180U}, {7U, 72U}}) {
+    Harness scene(static_cast<MaterialSceneKind>(request[0]));
+    Pcg32 expected = scene.prng;
+    static_cast<void>(expected.next_u32());
+    const auto stats =
+        scene.scene.before_dynamics({scene.world, scene.prng, down(), request[1], scene.events});
+    static_cast<void>(stats);
+    TEST_ASSERT_EQUAL_UINT64(expected.state(), scene.prng.state());
+  }
+}
 } // namespace
 
 void setUp() {}
@@ -217,5 +229,6 @@ int main(int, char**) {
   RUN_TEST(test_heat_crystal_and_wax_scenes_use_shared_phase_mechanics);
   RUN_TEST(test_every_material_scene_respects_exact_output_envelope);
   RUN_TEST(test_invalid_kind_and_nonfinite_input_degrade_deterministically);
+  RUN_TEST(test_source_placement_consumes_exactly_one_draw_for_each_request);
   return UNITY_END();
 }

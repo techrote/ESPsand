@@ -73,7 +73,7 @@ jobs:
       - name: Install pinned official Emscripten SDK
         run: |
           git clone --depth 1 --branch 3.1.74 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/espsand-emsdk"
-          test "$(git -C "$RUNNER_TEMP/espsand-emsdk" rev-parse HEAD)" = "c2655005234810c7c42e02a18e4696554abe0352"
+          test "$(git -C "$RUNNER_TEMP/espsand-emsdk" rev-parse HEAD)" = "3d6d8ee910466516a53e665b86458faa81dae9ba"
           "$RUNNER_TEMP/espsand-emsdk/emsdk" install 3.1.74
           "$RUNNER_TEMP/espsand-emsdk/emsdk" activate 3.1.74
 

@@ -9,7 +9,7 @@
 
 namespace espsand::sim {
 
-inline constexpr std::uint32_t kMaterialSceneSchemaVersion = 1U;
+inline constexpr std::uint32_t kMaterialSceneSchemaVersion = 2U;
 inline constexpr std::uint16_t kMaterialSourceReserveLimit = 4096U;
 inline constexpr std::uint16_t kMaterialThermalChargeLimit = 1024U;
 

@@ -17,6 +17,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SDK_VERSION = "3.1.74"
+# The SDK repository tag and the binary release package have different hashes.
+SDK_GIT_COMMIT = "3d6d8ee910466516a53e665b86458faa81dae9ba"
 SDK_RELEASE = "c2655005234810c7c42e02a18e4696554abe0352"
 EXPORTS = [
     "_espsand_preview_create", "_espsand_preview_destroy", "_espsand_preview_reset",
@@ -86,7 +88,8 @@ def build(root, output, emxx):
     metadata = {
         "schema": 1, "runtime": "WebAssembly", "core_fingerprint": fingerprint,
         "git_commit": commit, "working_tree_dirty": dirty,
-        "emscripten_version": SDK_VERSION, "emsdk_release": SDK_RELEASE,
+        "emscripten_version": SDK_VERSION, "emsdk_git_commit": SDK_GIT_COMMIT,
+        "emsdk_binary_release": SDK_RELEASE,
         "compiler": version.splitlines()[0], "linear_memory_bytes": 16777216,
         "timing_domain": "browser/Node WebAssembly clock; not ESP32 device timing",
     }

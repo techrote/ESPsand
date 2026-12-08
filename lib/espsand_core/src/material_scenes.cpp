@@ -37,13 +37,24 @@ bool vacant(const Cell& cell) noexcept {
   return cell.material == MaterialId::kEmpty || cell.mass == 0U;
 }
 
+std::uint32_t source_choice(Pcg32& prng, std::uint32_t choices) noexcept {
+  // Exactly one random draw, including non-power-of-two choices. Tiny range bias
+  // is harmless for authored source placement; rejection sampling is unnecessary
+  // in an embedded path with a strict worst-case work bound.
+  const std::uint32_t draw = prng.next_u32();
+  if (choices != 0U && (choices & (choices - 1U)) == 0U) {
+    return draw & (choices - 1U);
+  }
+  return static_cast<std::uint32_t>((static_cast<std::uint64_t>(draw) * choices) >> 32U);
+}
+
 } // namespace
 
 void MaterialScene::initialize(World& world, Pcg32& prng, MaterialSceneKind kind) noexcept {
   world.clear();
   state_ = MaterialSceneState{};
   state_.kind = kind < MaterialSceneKind::kCount ? kind : MaterialSceneKind::kHydrothermal;
-  const int seed_shift = static_cast<int>(prng.bounded(2U));
+  const int seed_shift = static_cast<int>(source_choice(prng, 2U));
   switch (state_.kind) {
   case MaterialSceneKind::kHydrothermal:
     for (int x : {2, 3, 4, 10, 11, 12}) {
@@ -275,8 +286,8 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
       heat_region(context, 7, 13, 2, 96, stats);
     }
     if (tick % 80U == 0U) {
-      inject_near(context, 4 + static_cast<int>(context.prng.bounded(8U)), 0, 1, MaterialId::kWater,
-                  20, stats);
+      inject_near(context, 4 + static_cast<int>(source_choice(context.prng, 8U)), 0, 1,
+                  MaterialId::kWater, 20, stats);
     }
     if (tick % 192U == 0U) {
       inject_near(context, 7, 13, 14, MaterialId::kLava, 1400, stats);
@@ -290,8 +301,8 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
       drain(context, MaterialId::kWater, stats);
     }
     if (tick % 160U == 80U) {
-      inject_near(context, 6 + static_cast<int>(context.prng.bounded(4U)), 0, 1, MaterialId::kWater,
-                  20, stats);
+      inject_near(context, 6 + static_cast<int>(source_choice(context.prng, 4U)), 0, 1,
+                  MaterialId::kWater, 20, stats);
     }
     break;
   case MaterialSceneKind::kVapourChamber:
@@ -309,11 +320,12 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
   case MaterialSceneKind::kCrystalGeode:
     if (tick % 96U == 0U) {
       constexpr std::array<int, 3> kColumns{{4, 8, 11}};
-      inject_near(context, kColumns[context.prng.bounded(3U)], 0, 1, MaterialId::kBrine, 20, stats);
+      inject_near(context, kColumns[source_choice(context.prng, 3U)], 0, 1, MaterialId::kBrine, 20,
+                  stats);
     }
     if (tick % 360U == 180U) {
-      inject_near(context, 3 + static_cast<int>(context.prng.bounded(9U)), 0, 1, MaterialId::kWater,
-                  40, stats);
+      inject_near(context, 3 + static_cast<int>(source_choice(context.prng, 9U)), 0, 1,
+                  MaterialId::kWater, 40, stats);
     }
     if (tick % 120U == 0U) {
       drain(context, MaterialId::kBrine, stats);
@@ -323,8 +335,8 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
   case MaterialSceneKind::kTidalSand:
     if (tick % 192U == 0U) {
       drain(context, MaterialId::kSand, stats);
-      inject_near(context, 3 + static_cast<int>(context.prng.bounded(4U)), 0, 1, MaterialId::kSand,
-                  20, stats);
+      inject_near(context, 3 + static_cast<int>(source_choice(context.prng, 4U)), 0, 1,
+                  MaterialId::kSand, 20, stats);
     }
     if (tick % 96U == 0U) {
       const int inlet_x = (tick / 240U) % 2U == 0U ? 0 : 15;
@@ -344,8 +356,8 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
       heat_region(context, thermal_x, thermal_y, 2, warm ? 72 : -72, stats);
     }
     if (tick % 180U == 90U) {
-      inject_near(context, 4 + static_cast<int>(context.prng.bounded(8U)), 0, 1, MaterialId::kWater,
-                  80, stats);
+      inject_near(context, 4 + static_cast<int>(source_choice(context.prng, 8U)), 0, 1,
+                  MaterialId::kWater, 80, stats);
     }
     if (tick % 90U == 0U &&
         context.world.totals().cell_count[material_index(MaterialId::kWater)] >= 14U) {
@@ -368,7 +380,7 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
       warm_fuel_near(context, (tick / 240U) % 2U == 0U ? 4 : 10, stats);
     }
     if (tick % 72U == 0U) {
-      const int i = static_cast<int>(context.prng.bounded(12U));
+      const int i = static_cast<int>(source_choice(context.prng, 12U));
       inject(context, i < 6 ? 4 : 10, (i < 6 ? 13 : 10) - (i % 6), MaterialId::kWax, 80, stats,
              200U);
     }

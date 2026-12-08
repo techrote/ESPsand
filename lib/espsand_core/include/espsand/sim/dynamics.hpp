@@ -11,7 +11,7 @@
 namespace espsand::sim {
 
 inline constexpr std::uint32_t kDynamicsSchemaVersion = 1;
-inline constexpr std::uint32_t kAdvancedDynamicsSchemaVersion = 1;
+inline constexpr std::uint32_t kAdvancedDynamicsSchemaVersion = 2;
 
 // Advanced rules are opt-in so the four physically tuned legacy scenes retain their behavior.
 // All thresholds are stylized simulation units, not degrees or measured material constants.

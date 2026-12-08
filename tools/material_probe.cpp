@@ -1,4 +1,6 @@
-// Host-only causal/performance/capture probe; uses the firmware's exact material modules.
+// Host-only causal/performance/capture probe using the shared material modules.
+// This module fixture deliberately uses event/reaction budgets8 and default
+// exposure256, not the integrated Model/ProductView budgets12/exposure300.
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -72,6 +74,25 @@ double percentile(std::vector<double>& values, double fraction) {
   std::sort(values.begin(), values.end());
   return values[static_cast<std::size_t>(fraction * static_cast<double>(values.size() - 1U))];
 }
+
+std::uint64_t world_hash(const World& world) {
+  std::uint64_t hash = 14695981039346656037ULL;
+  const auto add = [&hash](std::uint8_t byte) {
+    hash ^= byte;
+    hash *= 1099511628211ULL;
+  };
+  for (const auto& cell : world.cells()) {
+    add(static_cast<std::uint8_t>(cell.material));
+    add(cell.mass);
+    add(static_cast<std::uint8_t>(cell.motion_x));
+    add(static_cast<std::uint8_t>(cell.motion_y));
+    add(static_cast<std::uint8_t>(cell.temperature));
+    add(static_cast<std::uint8_t>(static_cast<std::uint16_t>(cell.temperature) >> 8U));
+    add(cell.aux);
+    add(cell.flags);
+  }
+  return hash;
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -87,10 +108,25 @@ int main(int argc, char** argv) {
     std::cerr << "create output directory before running\n";
     return 2;
   }
+  std::ofstream configuration(directory + "/fixture-config.json");
+  configuration << "{\"fixture\":\"direct material modules, not integrated ProductView\","
+                   "\"model_hz\":60,\"seed\":7,\"event_limit\":8,\"reaction_limit\":8,"
+                   "\"exposure_q8\":256,\"persistence_q8\":56,\"brightness\":255,"
+                   "\"projection\":\"coverage\",\"presentation\":\"motion\","
+                   "\"load_limit\":4096,\"cell_bytes\":"
+                << sizeof(Cell) << ",\"world_bytes\":" << sizeof(World)
+                << ",\"scene_state_bytes\":" << sizeof(MaterialSceneState)
+                << ",\"advanced_schema\":" << kAdvancedDynamicsSchemaVersion
+                << ",\"material_scene_schema\":" << kMaterialSceneSchemaVersion
+                << ",\"ticks\":" << ticks << ",\"handling\":" << (handling ? "true" : "false")
+                << "}\n";
   metrics << "scene,ticks,step_p50_us,step_p99_us,step_max_us,render_p50_us,render_p99_us,"
              "render_max_us,occupied_min,occupied_max,largest_material,phase_changes,"
              "crystals_grown,crystals_dissolved,gas_escaped,inertia_moves,cohesive_holds,"
-             "granular_slips,stir_moves,touch_actions,injected_mass,drained_mass,max_load\n";
+             "granular_slips,stir_moves,touch_actions,injected_mass,drained_mass,max_load,"
+             "reactions,attached_flame_ticks,fire_ticks,peak_fire_cells,late_window_ticks,"
+             "late_transport_moves,late_phase_changes,late_injections,late_changed_frames,"
+             "final_world_hash\n";
   for (unsigned kind = 0; kind < 8U; ++kind) {
     World world;
     Pcg32 prng(7U);
@@ -112,7 +148,11 @@ int main(int argc, char** argv) {
     std::uint32_t max_load = 0U;
     std::uint64_t phases = 0U, grown = 0U, dissolved = 0U, escaped = 0U, inertia = 0U,
                   cohesion = 0U, granular = 0U, stirred = 0U, touched = 0U, injected = 0U,
-                  drained = 0U;
+                  drained = 0U, reaction_count = 0U, attached = 0U, fire_ticks = 0U,
+                  late_moves = 0U, late_phases = 0U, late_injections = 0U, late_changed = 0U;
+    std::uint16_t peak_fire = 0U;
+    espsand::io::Frame8x8 previous_frame{};
+    const std::uint64_t late_window = std::min<std::uint64_t>(ticks, 3600U);
     for (std::uint64_t tick = 0; tick < ticks; ++tick) {
       const InputFrame input = input_for(tick, handling);
       const auto start = Clock::now();
@@ -141,6 +181,9 @@ int main(int argc, char** argv) {
         population_max = std::max(population_max, totals.cell_count[material]);
       }
       max_load = std::max(max_load, result.output.emitted_frame_load);
+      const auto fire_cells = totals.cell_count[material_index(MaterialId::kFire)];
+      peak_fire = std::max(peak_fire, fire_cells);
+      fire_ticks += fire_cells != 0U ? 1U : 0U;
       phases += stats.phase_changes;
       grown += stats.crystals_grown;
       dissolved += stats.crystals_dissolved;
@@ -152,6 +195,21 @@ int main(int argc, char** argv) {
       touched += scene_stats.touch_actions;
       injected += scene_stats.injected_mass;
       drained += scene_stats.drained_mass;
+      reaction_count += stats.reactions_applied;
+      attached += stats.attached_flame_ticks;
+      bool changed = false;
+      for (std::size_t i = 0; i < previous_frame.size(); ++i) {
+        const auto& before = previous_frame[i];
+        const auto& now = result.limited_frame[i];
+        changed = changed || before.r != now.r || before.g != now.g || before.b != now.b;
+      }
+      previous_frame = result.limited_frame;
+      if (tick >= ticks - late_window) {
+        late_moves += stats.transport_moves;
+        late_phases += stats.phase_changes;
+        late_injections += scene_stats.injections;
+        late_changed += changed ? 1U : 0U;
+      }
       const auto completed = tick + 1U;
       if ((completed <= 900U && completed % 3U == 0U) || completed == 3600U || completed == ticks) {
         capture(frames, world, completed, result);
@@ -166,7 +224,10 @@ int main(int argc, char** argv) {
             << ',' << render_times.back() << ',' << occupied_min << ',' << occupied_max << ','
             << population_max << ',' << phases << ',' << grown << ',' << dissolved << ',' << escaped
             << ',' << inertia << ',' << cohesion << ',' << granular << ',' << stirred << ','
-            << touched << ',' << injected << ',' << drained << ',' << max_load << '\n';
+            << touched << ',' << injected << ',' << drained << ',' << max_load << ','
+            << reaction_count << ',' << attached << ',' << fire_ticks << ',' << peak_fire << ','
+            << late_window << ',' << late_moves << ',' << late_phases << ',' << late_injections
+            << ',' << late_changed << ',' << world_hash(world) << '\n';
     std::cout << kNames[kind] << " step p50/p99 " << step_p50 << '/' << step_p99
               << " us; phase=" << phases << " crystal=" << grown << '/' << dissolved
               << " occupied=" << occupied_min << ".." << occupied_max << "\n";

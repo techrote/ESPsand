@@ -90,7 +90,30 @@ void clear_material(World& world, MaterialId material) {
 void test_product_scenes_do_not_reserve_a_wall_border() {
   for (SceneId scene : espsand::sim::kProductSceneOrder) {
     Model model(scene_config(scene));
-    TEST_ASSERT_EQUAL_UINT32(0U, material_mass(model, MaterialId::kWall));
+    if (!espsand::sim::is_material_scene(scene) && !espsand::sim::is_ecology_scene(scene)) {
+      // Preserve the original guarantee for the four physically tuned legacy worlds.
+      TEST_ASSERT_EQUAL_UINT32(0U, material_mass(model, MaterialId::kWall));
+    }
+    TEST_ASSERT_TRUE(material_cells(model.world(), MaterialId::kWall) <=
+                     espsand::sim::kProductMaterialCellLimit);
+    // Authored internal obstacles are allowed. No physical perimeter LED may be
+    // reserved entirely by wall cells, including the open Density Tumbler vial.
+    for (int py = 0; py < 8; ++py) {
+      for (int px = 0; px < 8; ++px) {
+        if (px != 0 && px != 7 && py != 0 && py != 7) {
+          continue;
+        }
+        unsigned walls = 0;
+        for (int dy = 0; dy < 2; ++dy) {
+          for (int dx = 0; dx < 2; ++dx) {
+            walls += model.world().try_cell(px * 2 + dx, py * 2 + dy)->material == MaterialId::kWall
+                         ? 1U
+                         : 0U;
+          }
+        }
+        TEST_ASSERT_TRUE(walls < 4U);
+      }
+    }
   }
 }
 
