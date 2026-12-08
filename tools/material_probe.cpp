@@ -120,6 +120,11 @@ int main(int argc, char** argv) {
                 << ",\"material_scene_schema\":" << kMaterialSceneSchemaVersion
                 << ",\"ticks\":" << ticks << ",\"handling\":" << (handling ? "true" : "false")
                 << "}\n";
+  configuration.flush();
+  if (!configuration) {
+    std::cerr << "cannot persist fixture configuration\n";
+    return 3;
+  }
   metrics << "scene,ticks,step_p50_us,step_p99_us,step_max_us,render_p50_us,render_p99_us,"
              "render_max_us,occupied_min,occupied_max,largest_material,phase_changes,"
              "crystals_grown,crystals_dissolved,gas_escaped,inertia_moves,cohesive_holds,"
@@ -141,6 +146,10 @@ int main(int argc, char** argv) {
     step_times.reserve(static_cast<std::size_t>(ticks));
     render_times.reserve(static_cast<std::size_t>(ticks));
     std::ofstream frames(directory + "/" + kNames[kind] + ".jsonl");
+    if (!frames) {
+      std::cerr << "cannot open capture stream for " << kNames[kind] << '\n';
+      return 3;
+    }
     capture(frames, world, 0U, presentation.render(world, 0U));
     std::uint16_t occupied_min = 256U;
     std::uint16_t occupied_max = 0U;
@@ -228,6 +237,12 @@ int main(int argc, char** argv) {
             << reaction_count << ',' << attached << ',' << fire_ticks << ',' << peak_fire << ','
             << late_window << ',' << late_moves << ',' << late_phases << ',' << late_injections
             << ',' << late_changed << ',' << world_hash(world) << '\n';
+    frames.flush();
+    metrics.flush();
+    if (!frames || !metrics) {
+      std::cerr << "cannot persist capture/metrics for " << kNames[kind] << '\n';
+      return 3;
+    }
     std::cout << kNames[kind] << " step p50/p99 " << step_p50 << '/' << step_p99
               << " us; phase=" << phases << " crystal=" << grown << '/' << dissolved
               << " occupied=" << occupied_min << ".." << occupied_max << "\n";
