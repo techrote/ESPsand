@@ -20,7 +20,6 @@ constexpr std::uint64_t kOilRefillStartTick = 280;
 constexpr std::uint64_t kOilIgnitionTick = 340;
 constexpr std::uint8_t kSodiumMass = 184;
 constexpr std::uint8_t kWaterMass = 188;
-constexpr std::uint8_t kOilMass = 190;
 constexpr std::int16_t kSodiumTemperature = 100;
 constexpr std::int16_t kWaterTemperature = 20;
 constexpr std::int16_t kOilTemperature = 28;

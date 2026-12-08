@@ -383,6 +383,21 @@ void test_floaters_have_fractional_motion_and_tilt_changes_trajectory() {
   TEST_ASSERT_TRUE(fractional);
 }
 
+void test_scatter_uses_a_fixed_number_of_prng_draws() {
+  Habitat habitat(EcologyKind::kFloatingColonies);
+  habitat.tick = 1; // No autonomous rain/growth/field update is due.
+  Pcg32 expected = habitat.prng;
+  const unsigned expected_draws = 1U + 2U * habitat.ecology.snapshot().active_organisms;
+  for (unsigned i = 0; i < expected_draws; ++i) {
+    static_cast<void>(expected.next_u32());
+  }
+  auto input = gravity();
+  input.shake_energy = 1.0F;
+  static_cast<void>(habitat.step(input));
+  TEST_ASSERT_EQUAL_UINT64(expected.state(), habitat.prng.state());
+  assert_bounded(habitat);
+}
+
 void test_shake_creates_one_bounded_visible_organism_scatter() {
   Habitat still(EcologyKind::kFloatingColonies);
   Habitat shaken(EcologyKind::kFloatingColonies);
@@ -615,6 +630,7 @@ int main(int, char**) {
   RUN_TEST(test_lichen_phototroph_depends_on_fungal_mineral_supply);
   RUN_TEST(test_grazers_feed_on_biomass_and_cannot_feed_without_it);
   RUN_TEST(test_floaters_have_fractional_motion_and_tilt_changes_trajectory);
+  RUN_TEST(test_scatter_uses_a_fixed_number_of_prng_draws);
   RUN_TEST(test_shake_creates_one_bounded_visible_organism_scatter);
   RUN_TEST(test_spores_germinate_and_seed_bank_slots_continue_turning_over);
   RUN_TEST(test_metabolic_front_requires_connected_tissue_and_has_refractory_decay);

@@ -1064,8 +1064,15 @@ void EcologyScene::disturb(EcologyTickContext context, EcologySceneStats& stats)
     if (!organism.active) {
       continue;
     }
-    organism.heading_x = static_cast<std::int8_t>(static_cast<int>(context.prng.bounded(49U)) - 24);
-    organism.heading_y = static_cast<std::int8_t>(static_cast<int>(context.prng.bounded(49U)) - 24);
+    // Multiply-high selection uses exactly one draw per axis. Rejection sampling would have
+    // an unbounded theoretical retry count, which is unnecessary for artistic disturbance.
+    const auto scatter_axis = [&context]() {
+      return static_cast<std::int8_t>(
+          static_cast<int>((static_cast<std::uint64_t>(context.prng.next_u32()) * 49U) >> 32U) -
+          24);
+    };
+    organism.heading_x = scatter_axis();
+    organism.heading_y = scatter_axis();
     // One deliberate, cooldown-gated disturbance moves a marker by at most 1.5 logical cells
     // per axis. A velocity-only perturbation was subpixel-small and optically indistinct.
     const auto displaced_x = static_cast<std::uint16_t>(

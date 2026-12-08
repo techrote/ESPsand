@@ -11,7 +11,7 @@ import unittest
 import urllib.error
 import urllib.request
 
-from preview import NativeCore, ROOT, parse_seed
+from preview import NativeCore, ROOT, parse_seed, validate_input
 
 
 class NativeEvaluatorTests(unittest.TestCase):
@@ -29,9 +29,18 @@ class NativeEvaluatorTests(unittest.TestCase):
                 self.assertEqual(str(seed), session.snapshot()["seed"])
             finally:
                 session.close()
-        for seed in (-1, 2**64, 1.25, True, "not-a-seed"):
+        for seed in (-1, 2**64, 1.25, True, "not-a-seed", "+1", "-0", "1_000"):
             with self.assertRaises(ValueError):
                 parse_seed(seed)
+
+    def test_invalid_control_types_and_scene_ids_are_rejected(self):
+        for value in (True, "1", None, [], {}, float("inf"), float("nan")):
+            with self.assertRaises(ValueError):
+                validate_input({"tap": value})
+        for scene in (True, "2", 2.5, None, -1, 22):
+            with self.assertRaises(ValueError):
+                self.core.session(scene, 1)
+        self.assertEqual(31, parse_seed(" 0x1f "))
 
     def test_all_scenes_replay_identically_and_emit_limited_codes(self):
         for scene in self.core.catalogue["scenes"]:

@@ -63,18 +63,22 @@ void MaterialScene::initialize(World& world, Pcg32& prng, MaterialSceneKind kind
     place(world, 11, 10, MaterialId::kBrine, 80, 180, 20);
     break;
   case MaterialSceneKind::kDensityTumbler:
+    // An open, six-cell-wide vial gives the three fluids enough vertical extent to
+    // remain separate LED-sized layers. These are authored internal obstacles;
+    // there is no second containment ring around the world.
     for (int i = 0; i < 10; ++i) {
-      place(world, 3 + (i % 5), 2 + (i / 5), MaterialId::kWater);
-      place(world, 8 + (i % 5), 11 + (i / 5), MaterialId::kOil, 20);
+      place(world, 5 + (i % 5), 4 + (i / 5), MaterialId::kWater);
+      place(world, 5 + (i % 5), 12 + (i / 5), MaterialId::kOil, 20);
     }
     for (int i = 0; i < 8; ++i) {
       place(world, 6 + (i % 3), 6 + (i / 3), MaterialId::kGel, 20);
     }
     for (int i = 0; i < 5; ++i) {
-      place(world, 2 + i * 2, 0, MaterialId::kSand);
+      place(world, 5 + i, 0, MaterialId::kSand);
     }
-    for (int y = 8; y < 12; ++y) {
-      place(world, 3 + ((y + seed_shift) % 2), y, MaterialId::kCrystal);
+    for (int y = 9; y <= 15; ++y) {
+      place(world, 4, y, MaterialId::kWall);
+      place(world, 11, y, MaterialId::kWall);
     }
     break;
   case MaterialSceneKind::kVapourChamber:
@@ -91,12 +95,13 @@ void MaterialScene::initialize(World& world, Pcg32& prng, MaterialSceneKind kind
     }
     break;
   case MaterialSceneKind::kCrystalGeode:
-    for (int x : {2, 3, 7, 11, 12}) {
-      place(world, x, 12 + (x % 2), MaterialId::kCrystal, 20, 210);
+    for (const auto& point : {std::array<int, 2>{3, 10}, {4, 8}, {10, 7}, {11, 10}, {8, 13}}) {
+      place(world, point[0], point[1], MaterialId::kCrystal, 20, 210);
     }
     for (int i = 0; i < 12; ++i) {
-      const int x = 2 + ((i + seed_shift) % 3) * 4;
-      place(world, x, 7 + (i / 3), MaterialId::kBrine, 20, 190, 16);
+      constexpr std::array<int, 3> kColumns{{4, 8, 11}};
+      const int x = kColumns[static_cast<std::size_t>((i + seed_shift) % 3)];
+      place(world, x, 2 + (i / 3), MaterialId::kBrine, 20, 190, 16);
     }
     for (int x : {1, 5, 9, 13}) {
       place(world, x, 2 + (x % 3), MaterialId::kWater, 40);
@@ -109,8 +114,9 @@ void MaterialScene::initialize(World& world, Pcg32& prng, MaterialSceneKind kind
     for (int i = 0; i < 9; ++i) {
       place(world, 1 + ((i * 3) % 14), 11 + (i % 3), MaterialId::kWater);
     }
-    for (int i = 0; i < 6; ++i) {
-      place(world, 9 + (i % 3), 10 + (i / 3), MaterialId::kCrust);
+    // Staggered shelves expose a grain's diagonal descent at multiple optical heights.
+    for (int i = 0; i < 9; ++i) {
+      place(world, 2 + i, 10 + (i / 3) * 2, MaterialId::kCrust);
     }
     place(world, 2, 14, MaterialId::kCrystal);
     break;
@@ -141,15 +147,18 @@ void MaterialScene::initialize(World& world, Pcg32& prng, MaterialSceneKind kind
     break;
   case MaterialSceneKind::kEmberVein:
     for (int i = 0; i < 12; ++i) {
-      const int x = i < 6 ? 4 + (i % 2) : 10 + (i % 2);
-      const int y = 12 - (i % 6);
+      const int x = i < 6 ? 4 : 10;
+      const int y = (i < 6 ? 13 : 10) - (i % 6);
       place(world, x, y, MaterialId::kWax, i == 0 ? 700 : 100, 200);
     }
-    for (int i = 0; i < 6; ++i) {
-      place(world, 3 + (i % 3) * 4, 13 + (i / 3), MaterialId::kCrust, 100);
+    // The small refractory cups keep the initial hot cells in contact with the
+    // contiguous wax columns. Melting and ignition still occur in shared dynamics.
+    for (const auto& point :
+         {std::array<int, 2>{3, 14}, {5, 14}, {4, 15}, {9, 11}, {11, 11}, {10, 12}}) {
+      place(world, point[0], point[1], MaterialId::kCrust, 100);
     }
-    place(world, 4, 13, MaterialId::kFire, 1100, 128, 24);
-    place(world, 11, 13, MaterialId::kOil, 400);
+    place(world, 4, 14, MaterialId::kFire, 1100, 128, 24);
+    place(world, 10, 11, MaterialId::kOil, 400);
     place(world, 1, 3, MaterialId::kWater, 20);
     place(world, 14, 5, MaterialId::kWater, 20);
     break;
@@ -281,7 +290,7 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
       drain(context, MaterialId::kWater, stats);
     }
     if (tick % 160U == 80U) {
-      inject_near(context, 4 + static_cast<int>(context.prng.bounded(8U)), 0, 1, MaterialId::kWater,
+      inject_near(context, 6 + static_cast<int>(context.prng.bounded(4U)), 0, 1, MaterialId::kWater,
                   20, stats);
     }
     break;
@@ -299,8 +308,8 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
     break;
   case MaterialSceneKind::kCrystalGeode:
     if (tick % 96U == 0U) {
-      inject_near(context, 2 + static_cast<int>(context.prng.bounded(3U)) * 4, 0, 1,
-                  MaterialId::kBrine, 20, stats);
+      constexpr std::array<int, 3> kColumns{{4, 8, 11}};
+      inject_near(context, kColumns[context.prng.bounded(3U)], 0, 1, MaterialId::kBrine, 20, stats);
     }
     if (tick % 360U == 180U) {
       inject_near(context, 3 + static_cast<int>(context.prng.bounded(9U)), 0, 1, MaterialId::kWater,
@@ -312,24 +321,34 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
     }
     break;
   case MaterialSceneKind::kTidalSand:
-    if (tick % 60U == 0U) {
+    if (tick % 192U == 0U) {
+      drain(context, MaterialId::kSand, stats);
+      inject_near(context, 3 + static_cast<int>(context.prng.bounded(4U)), 0, 1, MaterialId::kSand,
+                  20, stats);
+    }
+    if (tick % 96U == 0U) {
       const int inlet_x = (tick / 240U) % 2U == 0U ? 0 : 15;
       inject_near(context, inlet_x, 8, 10, MaterialId::kWater, 20, stats);
     }
-    if (tick % 60U == 30U) {
+    if (tick % 96U == 48U) {
       drain(context, MaterialId::kWater, stats);
     }
     break;
   case MaterialSceneKind::kThawSpring:
     if (tick % 6U == 0U) {
       const bool warm = (tick / 360U) % 2U == 0U;
-      heat_region(context, warm ? 8 : 5, warm ? 6 : 13, 2, warm ? 72 : -72, stats);
+      const int thermal_x = 2 + static_cast<int>((tick % 360U) / 60U) * 2;
+      // Warm seasons reach both the suspended ice and the settled basin. The
+      // alternating patches preserve the same bounded heat budget per tick.
+      const int thermal_y = warm && (tick / 6U) % 2U == 0U ? 5 : 13;
+      heat_region(context, thermal_x, thermal_y, 2, warm ? 72 : -72, stats);
     }
     if (tick % 180U == 90U) {
       inject_near(context, 4 + static_cast<int>(context.prng.bounded(8U)), 0, 1, MaterialId::kWater,
                   80, stats);
     }
-    if (tick % 180U == 0U) {
+    if (tick % 90U == 0U &&
+        context.world.totals().cell_count[material_index(MaterialId::kWater)] >= 14U) {
       drain(context, MaterialId::kWater, stats);
     }
     break;
@@ -345,11 +364,12 @@ MaterialSceneStats MaterialScene::before_dynamics(MaterialSceneTickContext conte
     break;
   case MaterialSceneKind::kEmberVein:
     if (tick % 120U == 0U) {
+      drain(context, MaterialId::kWax, stats);
       warm_fuel_near(context, (tick / 240U) % 2U == 0U ? 4 : 10, stats);
     }
     if (tick % 72U == 0U) {
       const int i = static_cast<int>(context.prng.bounded(12U));
-      inject(context, i < 6 ? 4 + (i % 2) : 10 + (i % 2), 12 - (i % 6), MaterialId::kWax, 80, stats,
+      inject(context, i < 6 ? 4 : 10, (i < 6 ? 13 : 10) - (i % 6), MaterialId::kWax, 80, stats,
              200U);
     }
     if (tick % 180U == 0U) {

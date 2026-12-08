@@ -254,6 +254,7 @@ PREVIEW_API const char* espsand_preview_snapshot(void* instance) {
   }
   if (sim::is_ecology_scene(model.scene())) {
     const auto& ecology = model.ecology_state();
+    const auto ecology_stats = model.ecology_stats();
     out << ",\"ecology\":{\"nutrient\":";
     write_bytes(out, ecology.nutrient);
     out << ",\"moisture\":";
@@ -273,10 +274,48 @@ PREVIEW_API const char* espsand_preview_snapshot(void* instance) {
       out << "{\"x_q8\":" << organism.x_q8 << ",\"y_q8\":" << organism.y_q8
           << ",\"kind\":" << unsigned(organism.kind) << ",\"energy\":" << unsigned(organism.energy)
           << ",\"active\":" << (organism.active ? "true" : "false")
-          << ",\"dormant\":" << (organism.dormant ? "true" : "false") << '}';
+          << ",\"dormant\":" << (organism.dormant ? "true" : "false")
+          << ",\"recovery_ticks\":" << unsigned(organism.recovery_ticks) << '}';
     }
-    out << "]}";
+    out << "],\"stats\":{\"grown\":" << ecology_stats.grown << ",\"fed\":" << ecology_stats.fed
+        << ",\"consumed\":" << ecology_stats.consumed << ",\"births\":" << ecology_stats.births
+        << ",\"deaths\":" << ecology_stats.deaths << ",\"dormant\":" << ecology_stats.dormant
+        << ",\"awakened\":" << ecology_stats.awakened << ",\"moved\":" << ecology_stats.moved
+        << ",\"resource_uptake\":" << ecology_stats.resource_uptake
+        << ",\"exchanged\":" << ecology_stats.exchanged << ",\"pulses\":" << ecology_stats.pulses
+        << ",\"rain\":" << ecology_stats.rain << ",\"damage\":" << ecology_stats.damage << "}}";
   }
+  if (sim::is_material_scene(model.scene())) {
+    const auto material = model.material_scene_state();
+    const auto material_stats = model.material_scene_stats();
+    out << ",\"material_scene\":{\"source_reserve\":" << material.source_reserve
+        << ",\"thermal_charge\":" << material.thermal_charge
+        << ",\"stats\":{\"injections\":" << material_stats.injections
+        << ",\"injected_mass\":" << material_stats.injected_mass
+        << ",\"drained_mass\":" << material_stats.drained_mass
+        << ",\"thermal_drives\":" << material_stats.thermal_drives
+        << ",\"touch_actions\":" << material_stats.touch_actions
+        << ",\"disturbance_events\":" << material_stats.disturbance_events << "}}";
+  }
+  out << ",\"dynamics\":{\"transport_attempts\":" << dynamics.transport_attempts
+      << ",\"transport_moves\":" << dynamics.transport_moves
+      << ",\"density_swaps\":" << dynamics.density_swaps
+      << ",\"lateral_moves\":" << dynamics.lateral_moves << ",\"gas_moves\":" << dynamics.gas_moves
+      << ",\"heat_pairs\":" << dynamics.heat_pairs
+      << ",\"reaction_candidates\":" << dynamics.reaction_candidates
+      << ",\"reactions_applied\":" << dynamics.reactions_applied
+      << ",\"reaction_impulses\":" << dynamics.reaction_impulses
+      << ",\"fire_cells_expired\":" << dynamics.fire_cells_expired
+      << ",\"inertia_moves\":" << dynamics.inertia_moves
+      << ",\"disturbance_moves\":" << dynamics.disturbance_moves
+      << ",\"cohesive_holds\":" << dynamics.cohesive_holds
+      << ",\"attached_flame_ticks\":" << dynamics.attached_flame_ticks
+      << ",\"granular_slips\":" << dynamics.granular_slips
+      << ",\"phase_changes\":" << dynamics.phase_changes
+      << ",\"crystals_grown\":" << dynamics.crystals_grown
+      << ",\"crystals_dissolved\":" << dynamics.crystals_dissolved
+      << ",\"gas_cells_escaped\":" << dynamics.gas_cells_escaped
+      << ",\"capped_reactions\":" << dynamics.capped_reactions << '}';
   out << ",\"cells\":[";
   bool first = true;
   for (const auto& cell : model.world().cells()) {

@@ -312,11 +312,12 @@ void SceneRuntime::emit_scene_telemetry(const sim::MaterialTotals& totals,
       std::snprintf(line, sizeof(line),
                     "scene.%s population=%u agents=%u carbon=%u minerals=%u grow=%u fed=%u "
                     "deaths=%u births=%u dormant=%u awaken=%u move=%u exchange=%u pulses=%u "
-                    "damage=%u events=%u/%u load=%lu",
+                    "consumed=%u uptake=%u damage=%u events=%u/%u load=%lu",
                     sim::scene_name(model_.scene()), totals.occupied_cells, state.active_organisms,
                     state.carbon_reserve, state.mineral_reserve, stats.grown, stats.fed,
                     stats.deaths, stats.births, stats.dormant, stats.awakened, stats.moved,
-                    stats.exchanged, stats.pulses, stats.damage, work.events.used,
+                    stats.exchanged, stats.pulses, stats.consumed, stats.resource_uptake,
+                    stats.damage, work.events.used,
                     work.events.limit, static_cast<unsigned long>(output.emitted_frame_load));
     } else {
       const auto stats = model_.material_scene_stats();

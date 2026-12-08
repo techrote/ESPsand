@@ -9,6 +9,7 @@ import json
 import math
 import os
 import platform
+import re
 import secrets
 import shutil
 import subprocess
@@ -78,6 +79,7 @@ class NativeCore:
         self.catalogue["timing_domain"] = "host CPU; not ESP32 device timing"
 
     def session(self, scene=2, seed=1):
+        scene = parse_scene(scene)
         if scene not in {s["id"] for s in self.catalogue["scenes"]}:
             raise ValueError("Unknown product scene")
         return Session(self, scene, seed)
@@ -99,7 +101,7 @@ class Session:
             self.handle = None
 
     def reset(self, scene=None, seed=None):
-        scene = self.scene if scene is None else int(scene)
+        scene = self.scene if scene is None else parse_scene(scene)
         if scene not in {s["id"] for s in self.core.catalogue["scenes"]}:
             raise ValueError("Unknown product scene")
         seed = self.seed if seed is None else parse_seed(seed)
@@ -121,10 +123,20 @@ class Session:
 def parse_seed(value):
     if isinstance(value, bool) or not isinstance(value, (str, int)):
         raise ValueError("Seed must be an unsigned 64-bit integer string or integer")
+    if isinstance(value, str):
+        value = value.strip()
+        if not re.fullmatch(r"(?:[0-9]+|0[xX][0-9a-fA-F]+)", value):
+            raise ValueError("Seed must be an unsigned 64-bit integer")
     seed = int(value, 0) if isinstance(value, str) and value.lower().startswith("0x") else int(value)
     if not 0 <= seed <= 0xffffffffffffffff:
         raise ValueError("Seed must be an unsigned 64-bit integer")
     return seed
+
+
+def parse_scene(value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("Scene must be an integer")
+    return value
 
 
 def validate_input(controls):
@@ -134,7 +146,10 @@ def validate_input(controls):
     unknown = set(controls) - set(FIELDS)
     if unknown:
         raise ValueError("Unknown input field: " + sorted(unknown)[0])
-    values = [float(controls.get(key, DEFAULT_INPUT[key])) for key in FIELDS]
+    raw = [controls.get(key, DEFAULT_INPUT[key]) for key in FIELDS]
+    if any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in raw):
+        raise ValueError("Input values must be numbers")
+    values = [float(value) for value in raw]
     if not all(math.isfinite(value) and abs(value) <= 1e30 for value in values):
         raise ValueError("Input values must be finite and representable as floats")
     return values
@@ -185,7 +200,7 @@ def serve(core, port):
                             del sessions[key]
                     if len(sessions) >= 16:
                         raise ValueError("Maximum 16 active evaluator sessions")
-                    session = core.session(int(body.get("scene", 2)), body.get("seed", 1))
+                    session = core.session(body.get("scene", 2), body.get("seed", 1))
                     key = secrets.token_urlsafe(18)
                     sessions[key] = session
                     return self.respond(200, {"session": key, "state": session.snapshot()})

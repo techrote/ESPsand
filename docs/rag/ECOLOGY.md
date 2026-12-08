@@ -12,7 +12,7 @@ The measured host layout is 1148 bytes for the scene/snapshot and 14 bytes per o
 
 All non-empty materials remain below the accepted 16-cell presentation threshold: the shared scene cap is **15 logical cells per material**. Eight fixed organism slots are separate from material cells. Dormant cysts and spores still occupy slots; a dormant population is not silently counted as free capacity. Event budgets gate growth, reproduction, germination, predation and direct interventions. Fixed-grid scans, at most eight organisms and finite-neighbour loops bound the remaining intrinsic work.
 
-Field diffusion runs every eight simulation ticks. Each right/down pair contributes an integer flux to a fixed scratch array; this transport is conservative before explicit sources, sinks and clamp limits. There is no iterative solver, dynamic work queue or recursive growth. Nutrient sensing for filament extension has a Manhattan radius of three cells.
+Field diffusion runs every eight simulation ticks. Each right/down pair contributes an integer flux to a fixed scratch array; this transport is conservative before explicit sources, sinks and clamp limits. There is no iterative solver, dynamic work queue or recursive growth. Hot-path random starts use a power-of-two range; scatter uses one-draw multiply-high selection, so neither adds a rejection loop to the ecology tick. Nutrient sensing for filament extension has a Manhattan radius of three cells.
 
 The scene hash explicitly serializes every future-affecting field, organism property, reserve and cooldown. It does not hash object padding, wall-clock time, display history or host UI state. `Model` separately hashes the world, PRNG, tick/configuration and scene discriminator.
 

@@ -58,7 +58,7 @@ jobs:
 
   offline-evaluator:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out exact source
         uses: actions/checkout@v4
@@ -73,6 +73,7 @@ jobs:
       - name: Install pinned official Emscripten SDK
         run: |
           git clone --depth 1 --branch 3.1.74 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/espsand-emsdk"
+          test "$(git -C "$RUNNER_TEMP/espsand-emsdk" rev-parse HEAD)" = "c2655005234810c7c42e02a18e4696554abe0352"
           "$RUNNER_TEMP/espsand-emsdk/emsdk" install 3.1.74
           "$RUNNER_TEMP/espsand-emsdk/emsdk" activate 3.1.74
 
@@ -82,7 +83,18 @@ jobs:
           python tools/build_wasm.py --output .build/wasm
           python tools/test_wasm.py --build-dir .build/wasm --output .build/wasm/parity.json
 
+      - name: Install pinned browser qualification tools
+        run: |
+          python -m pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Exercise native and offline browser controls
+        run: |
+          python tools/browser_smoke.py --output .build/browser-native
+          python tools/browser_smoke.py --html .build/wasm/index.html --output .build/browser-offline
+
       - name: Upload standalone evaluator and parity evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: espsand-offline-evaluator-${{ github.event.pull_request.head.sha || github.sha }}
@@ -90,4 +102,6 @@ jobs:
             .build/wasm/index.html
             .build/wasm/build.json
             .build/wasm/parity.json
+            .build/browser-native/
+            .build/browser-offline/
           retention-days: 30
