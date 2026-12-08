@@ -19,7 +19,17 @@ enum class MaterialId : std::uint8_t {
   kSodiumLike = 9,
   kTracer = 10,
   kMoss = 11,
-  kCount = 12,
+  kSand = 12,
+  kBrine = 13,
+  kCrystal = 14,
+  kIce = 15,
+  kGel = 16,
+  kRoot = 17,
+  kMycelium = 18,
+  kAlgae = 19,
+  kBiofilm = 20,
+  kWax = 21,
+  kCount = 22,
 };
 
 enum class MaterialCategory : std::uint8_t {
@@ -39,7 +49,7 @@ struct MaterialInfo {
   const char* name;
 };
 
-inline constexpr std::uint32_t kMaterialRegistryVersion = 1;
+inline constexpr std::uint32_t kMaterialRegistryVersion = 2;
 inline constexpr std::size_t kMaterialCount = static_cast<std::size_t>(MaterialId::kCount);
 
 inline constexpr std::array<MaterialInfo, kMaterialCount> kMaterialRegistry{{
@@ -55,6 +65,16 @@ inline constexpr std::array<MaterialInfo, kMaterialCount> kMaterialRegistry{{
     {MaterialId::kSodiumLike, MaterialCategory::kParticle, "sodium_like"},
     {MaterialId::kTracer, MaterialCategory::kScalar, "tracer"},
     {MaterialId::kMoss, MaterialCategory::kBiomass, "moss"},
+    {MaterialId::kSand, MaterialCategory::kParticle, "sand"},
+    {MaterialId::kBrine, MaterialCategory::kLiquid, "brine"},
+    {MaterialId::kCrystal, MaterialCategory::kSolid, "crystal"},
+    {MaterialId::kIce, MaterialCategory::kSolid, "ice"},
+    {MaterialId::kGel, MaterialCategory::kLiquid, "gel"},
+    {MaterialId::kRoot, MaterialCategory::kBiomass, "root"},
+    {MaterialId::kMycelium, MaterialCategory::kBiomass, "mycelium"},
+    {MaterialId::kAlgae, MaterialCategory::kBiomass, "algae"},
+    {MaterialId::kBiofilm, MaterialCategory::kBiomass, "biofilm"},
+    {MaterialId::kWax, MaterialCategory::kSolid, "wax"},
 }};
 
 constexpr bool is_valid_material(MaterialId id) noexcept {
