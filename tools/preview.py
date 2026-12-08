@@ -76,7 +76,7 @@ class NativeCore:
         self.lib.espsand_preview_catalogue.restype = ctypes.c_char_p
         self.catalogue = json.loads(self.lib.espsand_preview_catalogue())
         self.catalogue["core_fingerprint"] = self.fingerprint
-        self.catalogue["timing_domain"] = "host CPU; not ESP32 device timing"
+        self.catalogue["timing_domain"] = "host monotonic wall clock; scheduler noise included; not ESP32 device timing"
 
     def session(self, scene=2, seed=1):
         scene = parse_scene(scene)

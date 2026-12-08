@@ -9,8 +9,8 @@
 
 namespace espsand::sim {
 
-inline constexpr std::uint32_t kSodiumWaterSceneSchemaVersion = 4;
-inline constexpr std::uint32_t kOilFireSceneSchemaVersion = 4;
+inline constexpr std::uint32_t kSodiumWaterSceneSchemaVersion = 5;
+inline constexpr std::uint32_t kOilFireSceneSchemaVersion = 5;
 
 struct EnergeticSceneTickContext {
   World& world;

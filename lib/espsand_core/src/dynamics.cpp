@@ -366,6 +366,10 @@ void transport(World& world, const InputFrame& frame, std::uint64_t tick, WorkBu
 
 using Population = std::array<std::uint16_t, kMaterialCount>;
 
+bool population_limits_enabled(const DynamicsConfig& config) noexcept {
+  return config.advanced || config.enforce_population_limit;
+}
+
 void update_fire_lifecycle(World& world, const DynamicsConfig& config, Population& populations,
                            DynamicsStats& stats) noexcept {
   for (std::size_t index = 0; index < kWorldCapacity; ++index) {
@@ -382,15 +386,17 @@ void update_fire_lifecycle(World& world, const DynamicsConfig& config, Populatio
 
     --cell->aux;
     if (cell->aux == 0U) {
-      if (config.advanced &&
+      if (population_limits_enabled(config) &&
           populations[material_index(MaterialId::kSmoke)] >= config.material_cell_limit) {
+        // An expired volatile cell escapes when no smoke slot is available. It
+        // must not become an immortal flame or overflow a product population.
         --populations[material_index(MaterialId::kFire)];
         *cell = Cell{};
         ++stats.gas_cells_escaped;
       } else {
         cell->material = MaterialId::kSmoke;
         cell->temperature = static_cast<std::int16_t>(cell->temperature / 2);
-        if (config.advanced) {
+        if (population_limits_enabled(config)) {
           --populations[material_index(MaterialId::kFire)];
           ++populations[material_index(MaterialId::kSmoke)];
         }
@@ -505,7 +511,8 @@ void react(World& world, WorkBudget& event_budget, WorkBudget& reaction_budget,
         }
 
         ++stats.reaction_candidates;
-        if (config.advanced && !reaction_fits(*rule, populations, config.material_cell_limit)) {
+        if (population_limits_enabled(config) &&
+            !reaction_fits(*rule, populations, config.material_cell_limit)) {
           ++stats.capped_reactions;
           continue;
         }
@@ -514,7 +521,7 @@ void react(World& world, WorkBudget& event_budget, WorkBudget& reaction_budget,
         }
 
         apply_reaction(world, first_index, second_index, *rule, reversed, event_budget, stats);
-        if (config.advanced) {
+        if (population_limits_enabled(config)) {
           --populations[material_index(rule->first)];
           --populations[material_index(rule->second)];
           ++populations[material_index(rule->first_product)];
@@ -754,7 +761,7 @@ DynamicsStats DynamicsEngine::step(World& world, const InputFrame& input, std::u
   const InputFrame frame = sanitize_input_frame(input);
   DynamicsStats stats{};
   Population populations{};
-  if (config.advanced) {
+  if (population_limits_enabled(config)) {
     populations = world.totals().cell_count;
   }
   transport(world, frame, tick, event_budget, config, stats);

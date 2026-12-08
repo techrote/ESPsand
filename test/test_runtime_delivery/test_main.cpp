@@ -162,6 +162,39 @@ void test_events_expire_even_if_continuous_samples_are_fresh() {
   TEST_ASSERT_FLOAT_WITHIN(0.0001F, 0.0F, input.consume(300001U).tap_impulse);
 }
 
+void test_new_events_cannot_refresh_expired_pending_peaks() {
+  InputAccumulator input;
+  auto state = motion();
+  state.tap_impulse = 0.9F;
+  input.submit_motion(state, 1000U);
+  TouchFrame touch{};
+  touch.available = true;
+  touch.timestamp_us = 1000U;
+  touch.event_combo = true;
+  touch.noise_event = true;
+  touch.noise_impulse = 0.8F;
+  input.submit_touch(touch);
+
+  // Acquisition resumes after both pending events expired, before a model tick consumed them.
+  state.tap_impulse = 0.2F;
+  input.submit_motion(state, 300000U);
+  touch.timestamp_us = 200000U;
+  touch.noise_event = false;
+  touch.noise_impulse = 0.1F;
+  input.submit_touch(touch);
+  const auto frame = input.consume(300001U);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001F, 0.2F, frame.tap_impulse);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001F, 0.1F, frame.noise_impulse);
+  TEST_ASSERT_FALSE(frame.noise_event);
+  TEST_ASSERT_TRUE(frame.cap_combo_event);
+  TEST_ASSERT_EQUAL_UINT32(0U, input.stats().coalesced_taps);
+  TEST_ASSERT_EQUAL_UINT32(0U, input.stats().coalesced_contacts);
+  const auto consumed = input.consume(300002U);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001F, 0.0F, consumed.tap_impulse);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001F, 0.0F, consumed.noise_impulse);
+  TEST_ASSERT_FALSE(consumed.cap_combo_event);
+}
+
 void test_periodic_deadline_preserves_phase_and_skips_backlog() {
   PeriodicDeadline gate(16667U);
   gate.reset(100U);
@@ -198,6 +231,7 @@ int main(int, char**) {
   RUN_TEST(test_duplicate_and_out_of_order_samples_cannot_replay_events);
   RUN_TEST(test_non_finite_input_is_neutral_and_bursts_stay_bounded);
   RUN_TEST(test_events_expire_even_if_continuous_samples_are_fresh);
+  RUN_TEST(test_new_events_cannot_refresh_expired_pending_peaks);
   RUN_TEST(test_periodic_deadline_preserves_phase_and_skips_backlog);
   RUN_TEST(test_deadline_handles_zero_period_and_uint64_limits);
   return UNITY_END();

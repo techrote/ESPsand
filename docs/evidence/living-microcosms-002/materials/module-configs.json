@@ -1,0 +1,42 @@
+{
+  "rest": {
+    "fixture": "direct material modules, not integrated ProductView",
+    "model_hz": 60,
+    "seed": 7,
+    "event_limit": 8,
+    "reaction_limit": 8,
+    "exposure_q8": 256,
+    "persistence_q8": 56,
+    "brightness": 255,
+    "projection": "coverage",
+    "presentation": "motion",
+    "load_limit": 4096,
+    "cell_bytes": 8,
+    "world_bytes": 2048,
+    "scene_state_bytes": 6,
+    "advanced_schema": 2,
+    "material_scene_schema": 2,
+    "ticks": 216000,
+    "handling": false
+  },
+  "handling": {
+    "fixture": "direct material modules, not integrated ProductView",
+    "model_hz": 60,
+    "seed": 7,
+    "event_limit": 8,
+    "reaction_limit": 8,
+    "exposure_q8": 256,
+    "persistence_q8": 56,
+    "brightness": 255,
+    "projection": "coverage",
+    "presentation": "motion",
+    "load_limit": 4096,
+    "cell_bytes": 8,
+    "world_bytes": 2048,
+    "scene_state_bytes": 6,
+    "advanced_schema": 2,
+    "material_scene_schema": 2,
+    "ticks": 216000,
+    "handling": true
+  }
+}

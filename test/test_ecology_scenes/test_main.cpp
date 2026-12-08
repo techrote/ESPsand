@@ -286,6 +286,32 @@ void test_mycelium_consumes_finite_local_nutrient() {
   TEST_ASSERT_EQUAL_UINT16(0, empty_stats.resource_uptake);
 }
 
+void test_full_algae_leave_more_nutrient_for_other_organisms_than_growing_algae() {
+  Habitat growing(EcologyKind::kPredatorPrey);
+  Habitat full(EcologyKind::kPredatorPrey);
+  constexpr std::size_t location = 8U * kWorldWidth + 6U;
+  for (Habitat* habitat : {&growing, &full}) {
+    habitat->world.clear();
+    Cell algae{};
+    algae.material = MaterialId::kAlgae;
+    algae.mass = habitat == &growing ? 150 : 210;
+    static_cast<void>(habitat->world.set_cell(6, 8, algae));
+    habitat->tick = 12; // Uptake is due; diffusion and local grazing are not.
+  }
+  const auto before = full.ecology.snapshot().nutrient[location];
+  const auto growing_stats = growing.step();
+  const auto full_stats = full.step();
+  TEST_ASSERT_TRUE(full_stats.resource_uptake > 0U);
+  TEST_ASSERT_TRUE(full_stats.resource_uptake < growing_stats.resource_uptake);
+  TEST_ASSERT_TRUE(full.ecology.snapshot().nutrient[location] < before);
+  TEST_ASSERT_TRUE(full.ecology.snapshot().nutrient[location] >
+                   growing.ecology.snapshot().nutrient[location]);
+  TEST_ASSERT_EQUAL_UINT8(210, full.world.try_cell(6, 8)->mass);
+  TEST_ASSERT_TRUE(growing.world.try_cell(6, 8)->mass > 150U);
+  assert_bounded(full);
+  assert_bounded(growing);
+}
+
 void test_root_growth_changes_with_gravity() {
   Habitat downward(EcologyKind::kRootWells);
   Habitat upward(EcologyKind::kRootWells);
@@ -611,6 +637,25 @@ void test_long_run_retains_real_ecological_activity_and_population_bounds() {
   }
 }
 
+void test_predator_population_keeps_feeding_after_settled_cyst_recovery() {
+  // Seed 1 previously stranded all eight cysts at the lower edge by tick 20000:
+  // nutrient stabilized at 29..45, below the old 48-unit wake gate, even though
+  // waking spends only 24 units and water/food continued regenerating elsewhere.
+  // Full algae also kept drawing growth-rate nutrients, starving remote cyst sites.
+  Habitat habitat(EcologyKind::kPredatorPrey, 1);
+  Counters window{};
+  for (unsigned tick = 0; tick < 100000U; ++tick) {
+    window.add(habitat.step());
+    assert_bounded(habitat);
+    if ((tick + 1U) % 10000U == 0U) {
+      TEST_ASSERT_TRUE(window.fed > 0U);
+      TEST_ASSERT_TRUE(window.consumed > 0U);
+      TEST_ASSERT_TRUE(window.awakened > 0U);
+      window = Counters{};
+    }
+  }
+}
+
 } // namespace
 
 void setUp() {}
@@ -625,6 +670,7 @@ int main(int, char**) {
   RUN_TEST(test_biomass_dormancy_has_moisture_hysteresis);
   RUN_TEST(test_predated_cyst_cannot_wake_immediately);
   RUN_TEST(test_mycelium_consumes_finite_local_nutrient);
+  RUN_TEST(test_full_algae_leave_more_nutrient_for_other_organisms_than_growing_algae);
   RUN_TEST(test_root_growth_changes_with_gravity);
   RUN_TEST(test_connected_roots_supply_canopy_water_and_severing_interrupts_it);
   RUN_TEST(test_lichen_phototroph_depends_on_fungal_mineral_supply);
@@ -639,5 +685,6 @@ int main(int, char**) {
   RUN_TEST(test_motion_damage_is_bounded_cooldown_gated_and_recoverable);
   RUN_TEST(test_all_orientations_and_sustained_input_bursts_remain_bounded);
   RUN_TEST(test_long_run_retains_real_ecological_activity_and_population_bounds);
+  RUN_TEST(test_predator_population_keeps_feeding_after_settled_cyst_recovery);
   return UNITY_END();
 }

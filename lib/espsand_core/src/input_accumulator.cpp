@@ -61,6 +61,10 @@ void InputAccumulator::submit_motion(const input::MotionSnapshot& motion,
   frame.tap_impulse = motion.tap_impulse;
   frame.spin_rate = motion.spin_rate;
   motion_ = sim::sanitize_input_frame(frame);
+  // A new event after a stall must not give an expired stronger peak a new lifetime.
+  if (!fresh(tap_timestamp_us_, timestamp_us, policy_.motion_timeout_us)) {
+    tap_peak_ = 0.0F;
+  }
   if (motion_.tap_impulse > 0.0F) {
     if (tap_peak_ > 0.0F) {
       increment(stats_.coalesced_taps);
@@ -92,6 +96,13 @@ void InputAccumulator::submit_touch(const io::TouchFrame& touch) noexcept {
   frame.slider_strength = touch.slider_strength;
   frame.noise_impulse = touch.noise_impulse;
   touch_ = sim::sanitize_input_frame(frame);
+  if (!fresh(contact_timestamp_us_, touch.timestamp_us, policy_.touch_timeout_us)) {
+    contact_pending_ = false;
+  }
+  if (!fresh(noise_timestamp_us_, touch.timestamp_us, policy_.touch_timeout_us)) {
+    noise_peak_ = 0.0F;
+    noise_pending_ = false;
+  }
   if (touch.event_combo && contact_pending_) {
     increment(stats_.coalesced_contacts);
   }

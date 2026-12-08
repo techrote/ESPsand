@@ -12,12 +12,16 @@ namespace espsand::sim {
 
 inline constexpr std::uint32_t kDynamicsSchemaVersion = 1;
 inline constexpr std::uint32_t kAdvancedDynamicsSchemaVersion = 2;
+inline constexpr std::uint32_t kProductPopulationSchemaVersion = 1;
 
-// Advanced rules are opt-in so the four physically tuned legacy scenes retain their behavior.
+// Advanced transport and phases are opt-in; product population admission is independent.
 // All thresholds are stylized simulation units, not degrees or measured material constants.
 struct DynamicsConfig {
   bool advanced = false;
   std::uint16_t material_cell_limit = 15U;
+  // Product admission is independent of advanced transport/phase behavior. The
+  // generic default remains unrestricted for accepted diagnostic fixtures.
+  bool enforce_population_limit = false;
 };
 
 // Wax melt carries its origin through oil transport, allowing cooling to solidify it again.

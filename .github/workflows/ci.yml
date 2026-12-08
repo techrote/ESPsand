@@ -41,6 +41,9 @@ jobs:
       - name: Run reproducible verification
         run: python tools/ci.py
 
+      - name: Qualify core memory safety and compiler stack frames
+        run: python tools/sanitizer_campaign.py
+
       - name: Capture native scene sequences
         run: python tools/capture_preview.py --output .build/captures --ticks 0,60,180,600,1800 --pattern handling --animate
 
@@ -48,12 +51,22 @@ jobs:
         run: python tools/package_firmware.py
 
       - name: Upload firmware and native captures
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: espsand-firmware-and-captures-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             .build/delivery/
             .build/captures/
+            .build/firmware-build-receipt.json
+            .build/sanitizers/report.json
+            .build/sanitizers/*.log
+            .build/sanitizers/stack-host/*.su
+            .build/sanitizers/stack-host/*.json
+            .build/sanitizers/stack-host/*.log
+            .build/sanitizers/stack-xtensa/*.su
+            .build/sanitizers/stack-xtensa/*.json
+            .build/sanitizers/stack-xtensa/*.log
           retention-days: 30
 
   offline-evaluator:

@@ -11,7 +11,7 @@
 
 namespace espsand::sim {
 
-inline constexpr std::uint32_t kEcologySceneSchemaVersion = 1;
+inline constexpr std::uint32_t kEcologySceneSchemaVersion = 2;
 inline constexpr std::size_t kMaxMicroorganisms = 8;
 inline constexpr std::uint16_t kEcologyReserveLimit = 1024;
 inline constexpr std::uint8_t kEcologyAnchorFlag = 0x10U;

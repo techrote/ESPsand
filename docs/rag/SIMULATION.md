@@ -1,14 +1,14 @@
-# ESPsand v0 simulation model
+# ESPsand simulation model
 
-## Internal world and bounds
+The firmware and native evaluator execute the same C++ world, dynamics, scene and presentation code. The product anthology contains 20 scenes: four retained scenes, eight advanced material worlds and eight new ecological systems. See [SCENES.md](SCENES.md) for the complete order and direct-control mappings.
 
-The deterministic world remains **16x16 logical cells** with 256 fixed row-major entries. Beauty rendering projects each logical 2x2 block to one physical 8x8 LED.
+All physical and biological rules below use deliberately stylized simulation units. Density ordering, cohesion, resource uptake, temperature and phase thresholds are visual/behavioural mechanisms, not measured material constants or quantitative chemistry/fluid mechanics.
 
-World access is bounds checked. Product scenes use the finite array itself as containment; they do not reserve wall cells around the perimeter. Explicit `wall` remains a valid material for fixtures or deliberately authored obstacles.
+## Fixed world and cell representation
 
-## Cell/state model
+The production world remains **16×16 logical cells**, stored as 256 fixed row-major entries. Its extent provides containment without a hidden perimeter wall. Explicit `Wall` and `Crust` remain valid obstacles where an authored interior structure or test fixture needs them. Every logical position remains addressable.
 
-The common cell remains the compact ES-004 value:
+The common cell remains 8 bytes:
 
 ```text
 MaterialId material
@@ -20,157 +20,110 @@ uint8      aux
 uint8      flags
 ```
 
-World iteration and hashing remain deterministic. Material totals expose per-material cell count/mass and invalid-state diagnostics.
+`World` occupies 2048 bytes. Access is bounds checked; totals expose per-material cell/mass counts and invalid-state diagnostics. Initialization, stepping and canonical state hashes use deterministic row-major storage.
 
-## Shared material dynamics
+The physical output remains 8×8. Projection is a separate layer: the original 2×2-block view remains available, while new presentation paths can distribute coverage and Q8 marker motion over neighbouring LEDs. Changing a projection does not change the simulation resolution. The 8/16/32 experiments in [MATERIAL_MICROCOSMS.md](MATERIAL_MICROCOSMS.md) are explicit host experiments; production dimensions stay fixed.
 
-`kMaterialDynamics` remains the sole generic source of transport kind, stylized density, mobility, thermal parameters and blocking semantics.
+## Material registry and retained dynamics
 
-`DynamicsEngine` remains authoritative for:
+The registry appends materials without renumbering accepted IDs:
 
-- gravity-directed transport and density swaps;
-- lateral relaxation;
-- buoyant gas/fire movement;
-- motion disturbance;
-- pairwise heat exchange/ambient loss;
-- centralized lava+water, sodium-like+water and oil+fire reactions;
-- bounded reaction impulse;
-- finite fire -> smoke lifetime.
+| IDs | Materials |
+| --- | --- |
+| 0–11 | Empty, Wall, Crust, Water, Oil, Lava, Steam, Smoke, Fire, Sodium-like, Tracer, Moss |
+| 12–16 | Sand, Brine, Crystal, Ice, Gel |
+| 17–20 | Root, Mycelium, Algae, Biofilm |
+| 21 | Wax |
 
-The physical-tuning pass does **not** introduce scene-local replacement fluid/chemistry solvers.
+`kMaterialDynamics` remains the generic authority for transport kind, stylized density, mobility, thermal behaviour, blocking, inertia, cohesion and granular identity. Scene names do not independently redefine these properties.
 
-## Sparse product material population
+The accepted default `DynamicsEngine` remains responsible for gravity transport, density swaps, lateral relaxation, buoyant gas/fire, bounded motion disturbance, heat exchange, ambient loss, the centralized lava/water, sodium-like/water and oil/fire reactions, reaction impulses and finite fire-to-smoke lifetime.
 
-Current product scenes adopt a shared content limit:
+Advanced physics is **opt-in**: `DynamicsConfig::advanced` defaults to false. The four physically tuned legacy scenes and the ecology module retain their original transport and thermal rules. A separate `enforce_population_limit` flag enables net product admission for all product scenes, preventing shared reactions or finite-fire expiry from creating a sixteenth material cell. Finite expired fire can leave as gas when Smoke is full; solids are never trimmed afterward. Default generic dynamics fixtures keep admission disabled. New material scenes explicitly enable the advanced path; there is no scene-local replacement fluid or chemistry solver.
 
-```text
-kProductMaterialCellLimit = 15
-```
+## Opt-in advanced material mechanisms
 
-`material_cell_count()` and `can_add_product_material()` provide the common scene-policy check.
+The advanced path adds bounded mechanisms to the shared engine:
 
-Scene-owned material creation respects this limit:
+- **Motion memory and distinct mobility:** water, oil, lava, brine and gel carry different stylized inertia and flow rates. Gel's low mobility and strong neighbour cohesion preserve small clumps; stronger disturbance can release them.
+- **Granular settling:** sand can descend or slip diagonally around obstacles, creating sparse slopes and avalanches instead of behaving as another liquid.
+- **Gas lifetime and phase cycling:** steam/smoke move buoyantly; finite gas state and escape prevent permanent accumulation. Cool steam can condense to water.
+- **Thermal phase transitions:** water boils/freezes, ice melts, cool lava becomes crust, wax melts into origin-tagged oil, sufficiently hot oil ignites, and cooled origin-tagged wax melt can solidify. Ordinary untagged oil does not become wax.
+- **Mineral contact fronts:** brine exposure near existing crystal can deposit mineral; fresh-water contact can dissolve crystal back to brine. A fixed snapshot of material identities prevents newly formed crystal from propagating across a row through within-pass feedback.
+- **Finite localized combustion:** fire lifetime, adjacent fuel and bounded shared thermal exchange govern fronts. Flame contact with wax transfers heat while the shared phase mechanism creates consumable liquid fuel.
 
-- autonomous replenishment;
-- touch-local material spawning;
-- Moss growth/seeding/rain.
+Reaction/phase creation checks the configured per-material ceiling and consumes the reaction budget. Scene policies separately manage environmental heat and replacement sources. The thresholds, update order and measured host experiments are documented in [MATERIAL_MICROCOSMS.md](MATERIAL_MICROCOSMS.md).
 
-The rule is intentionally expressed in logical cells rather than rendered LED estimates. Because one logical cell can contribute to at most one physical 2x2 output block, 15 logical cells is a conservative implementation of the user's “less than 16 pixels of one material” requirement.
+## Sparse scene policy and environmental reserves
 
-Shared transport/reactions can change identities independently of scene-owned creation, so CI additionally runs all four product scenes for 720 resting/downward-gravity ticks and checks every material after every tick. That regression guards persistent reaction products as well as source material.
+Product content retains `kProductMaterialCellLimit = 15`: at most fifteen logical cells of any non-empty material. `material_cell_count()` and `can_add_product_material()` supply common scene checks. Creation includes autonomous replenishment, direct touch, biological extension and advanced phase products.
 
-This cap is a current product presentation invariant, not a universal physics law for all future fixtures/content.
+This logical cap constrains material population and resting composition. It is not a literal promise that one material can illuminate only fifteen LEDs: coverage, markers and persistence can affect adjacent outputs. Diagnostic fixtures may deliberately use denser content; the product cap is a content rule rather than a universal material law.
 
-## Determinism and lifecycle
+The eight advanced material scenes carry only a kind discriminator, a source reserve capped at 4096 units and thermal charge capped at 1024. Their open environments replenish bounded reserve amounts; injection spends actual mass from the source reserve, and thermal interventions spend charge. Sources, drains and small thermal patches explain the authored environment while the common engine performs all resulting motion, contact, heat propagation and phase changes.
 
-`Model` still owns:
+The four retained scenes keep their accepted mechanisms: sparse lava/water, sodium-like/water, finite oil/fire cycles, and moisture-gated moss with one initially active mite. Their fixed three-slot mite state remains part of deterministic future state. Touch does not create extra legacy mites.
 
-- scene ID and seed;
-- model-owned PCG32;
-- tick;
-- event/reaction work budgets;
-- fixed scene state such as Moss mites/growth energy;
-- canonical state hashing.
+## Ecology state and causality
 
-No core rule uses hidden entropy, `rand()`, timestamps or renderer state.
+The eight new ecologies share `EcologyScene`, whose measured host layout is 1148 bytes. It contains four 256-byte fields—nutrient, moisture, activity and maturity—and a fixed array of eight microorganisms. Each organism holds Q8 logical position, integer motion memory, age, energy, recovery ticks, species and active/dormant state. Carbon and mineral reserves are independently capped at 1024.
 
-Product order remains:
+The fields are explicit model state, accessible to the evaluator rather than hidden decorative parameters. Pairwise substrate diffusion is conservative before authored seeps, rainfall, evaporation, uptake and clamp limits. Feeding consumes biomass or local nutrients. Growth and germination require local resources; maturity and retirement permit later replacement at the material cap.
 
-```text
-Lava + Water -> Sodium-like + Water -> Oil + Fire -> Moss Garden -> Lava + Water
-```
+The scene mechanisms are different: seasonal moss, connected root hydration, resource-seeking fungal strands, feeding/predation, cohesive floating colonies, reciprocal lichen exchange, finite spore succession and refractory biofilm excitation. [ECOLOGY.md](ECOLOGY.md) defines their exact rules and causal test fixtures.
 
-Fixture IDs remain outside product cycling.
+Ordinary tissue has active/dormant moisture hysteresis. Predation and starvation impose distinct recovery periods, so a consumed later-slot organism cannot wake again in the same loop. Dormant organisms retain occupied slots. Age saturates rather than wrapping. The model is an open ecosystem with explicit rainfall/light/seeps; longevity is not presented as proof of a closed energy or mass balance.
 
-## Product tick ordering — physical-tuning baseline
+No scene reads GPIOs, IMU registers, wall time or display history. Biological material identity, uptake, dormancy and excitation feed the renderer; the renderer cannot create a resource, move an organism or advance the PRNG.
 
-Product tick order now has an explicit post-dynamics direct-control seam:
+## Determinism, lifecycle and tick ordering
+
+`Model` owns the scene ID, exact 64-bit seed, PCG32, world, tick, work budgets and fixed scene state. There is no hidden entropy, `rand()`, timestamp-driven rule or browser-only simulation approximation.
+
+The product order is the explicit 20-entry `kProductSceneOrder` in [`model.hpp`](../../lib/espsand_core/include/espsand/sim/model.hpp). IDs 0 and 1 remain diagnostic fixtures. Short BOOT resets the current scene at the same seed; long BOOT advances one catalogue entry and increments the deterministic seed. Initialization clears the corresponding future-affecting state; presentation history is reset separately by the runtime/evaluator.
+
+The product tick retains the physical-tuning seam:
 
 ```text
 sanitize InputFrame
-reset bounded work counters
+reset event and reaction work counters
 scene.before_dynamics(...)
 DynamicsEngine::step(...)
 scene.after_dynamics(...)
 increment model tick
 ```
 
-`before_dynamics` owns autonomous/source/lifecycle policy and non-direct events.
+`before_dynamics` performs autonomous/lifecycle policy and non-direct events. Advanced material scenes pass their explicit advanced configuration; legacy and ecology scenes use retained physics with product population admission enabled.
 
-`after_dynamics` is reserved for direct spatial slider actions. Its purpose is presentation/interaction timing: a touched secondary material/event is inserted after the current physics step, so it exists at approximately the touched X in the rendered model state before the next tick is allowed to move/react it.
+`after_dynamics` performs direct spatial slider actions and the ecology combo intervention. A selected secondary material/event therefore exists near the touched X in the rendered model state before the next tick can move or react it. Cadence, site occupancy, resource availability, event limits and material caps can prevent an action. The created state then obeys the same ordinary dynamics/ecology rules as autonomous state.
 
-The new state is ordinary model state. On the following tick it obeys exactly the same shared dynamics/ecology rules as autonomous material.
+Non-finite or out-of-range input is sanitized into the common normalized contract. Missing sensors are handled by the input/runtime layer. Simulation does not infer undocumented connections or introduce new gesture-to-scene-selection behaviour.
 
-Fixtures remain unaffected by this seam.
+## Hash and schema boundaries
 
-## Lava + Water — schema 4
+State hashing remains FNV-1a 64 over explicit canonical fields. It is a deterministic replay/regression identity, not cryptographic integrity. Numeric fields are serialized deliberately; object padding is excluded.
 
-Sparse initial state uses roughly 7 lava cells and 12 water pockets rather than broad slabs.
+| Boundary | Current version / policy |
+| --- | --- |
+| Core state hash | 1 |
+| Common cell | 1 |
+| Generic retained dynamics | 1 |
+| Material registry | 2; appended entries preserve original numeric IDs |
+| Lava + Water / Sodium-like + Water / Oil + Fire | 5 / 5 / 5 |
+| Moss Garden | 2 |
+| Advanced dynamics / material scenes | 2 / 2 |
+| Ecology scenes | 2 |
 
-- autonomous lava and water replenishment is slower and cap-aware;
-- slider post-step action adds water near selected X;
-- combo inserts a bounded contact pair;
-- crust remix remains bounded/mass-preserving;
-- actual reaction/gas/heat/transport remain shared.
+The original ES-004 golden fixture remains unchanged, and legacy scenes retain registry discriminator 1. Lava/Sodium/Oil schema 5 explicitly records the product-admission correction after endurance exposed overfull reaction products under schema 4; their hashes intentionally change. Moss remains schema 2. New scene hashes incorporate the expanded registry and the appropriate advanced/ecology schema. Ecology schema 2 records the added recovery state, hysteresis and resource-qualified wake correction after the initial pre-release schema-1 implementation; earlier evaluator snapshots should not be compared as if they were the same replay contract.
 
-## Sodium-like + Water — schema 4
+Ecology hashing includes every substrate field, organism property, reserve, phase and cooldown. `Model` also hashes the world, seed, PRNG state/sequence, tick, budgets and scene discriminator. Material scene hashes include their source reserve and thermal charge. Renderer exposure, RGB history, coverage errors and host UI state remain outside model hashes because they cannot affect future simulation.
 
-Sparse initial state uses roughly 4 sodium-like drops and 12 water pockets.
+## Work bounds and verification
 
-- autonomous sodium/water replenishment is cap-aware;
-- slider post-step action adds water near selected X;
-- combo inserts one bounded sodium-like/water pair;
-- shared reaction produces finite fire/steam and bounded impulse.
+Core hot paths use fixed arrays and finite loops; no heap allocation, recursive reaction processing or dynamic work queue is required for a model tick. Default event/reaction capacities are eight each and remain configurable. Budgets are distinct from fixed intrinsic grid work: a diffusion pass or finite organism scan still has bounded work even when it is not a discrete event.
 
-## Oil + Fire — schema 4
+Ecology scans at most 256 substrate sites and eight organism slots. Filament growth inspects a fixed Manhattan radius of three. Diffusion uses fixed integer scratch storage. Disturbance has a 36-tick cooldown and bounded displacement/damage. One-draw hot-path random selection avoids a rejection loop in new authored ecology/material choices. The accepted legacy PRNG interface remains unchanged.
 
-Sparse initial state uses roughly 10 oil cells and 8 water cells.
+The integrated product suite checks all 20 entries for unique cycling, deterministic reset after scene transitions, allocation-free model/presentation hot paths, invariant preservation and emitted RGB load. Dedicated dynamics and material suites exercise transport, phase/contact causality, reaction ceilings and long mixed-input replay. Ecology qualification includes resource removal, severed root paths, absent food, partner removal, refractory connectivity, invalid inputs, zero budgets, all orientations, sustained bursts and long-horizon causal activity across seeds.
 
-A short vertical fuel mini-column provides one deterministic shared-propagation opportunity. The initial fire is created by converting the lower fuel cell. Under shared buoyant transport/reaction ordering, fire moves through nearby fuel and the normal oil/fire rule performs propagation; no scene-local chain-reaction solver is added.
-
-Later sparse refill/re-ignition retains the finite burn/extinguish arc.
-
-Slider post-step action ignites nearest existing oil around selected X.
-
-## Moss Garden — schema 2
-
-Sparse initial state uses roughly:
-
-- 8 water cells;
-- 12 moss cells including shoots;
-- 1 active starting mite.
-
-Growth remains moisture-gated and bounded. New moss cannot cross the 15-cell material ceiling; reinforcement of existing cells can continue without increasing population.
-
-Slider post-step action injects rain/water near selected X. Combo remains a bounded moss seed event near moisture. Strong motion still scatters mites. Touch does not create additional mites; agent population remains part of the autonomous ecology.
-
-Mite state remains a fixed three-slot array and is included in state hashing because it affects future ecology.
-
-## Hash/schema boundaries
-
-State hashing remains versioned FNV-1a 64 over explicit canonical fields and is a replay/regression identity rather than cryptographic integrity.
-
-The original ES-004 exact golden fixture path remains unchanged.
-
-Current product scene schema versions are:
-
-```text
-Lava + Water        4
-Sodium-like + Water 4
-Oil + Fire          4
-Moss Garden         2
-```
-
-The increments are deliberate because sparse initial state, touch semantics and/or future-affecting scene behavior changed.
-
-Renderer pseudo-HDR allocation and temporal RGB history are excluded from model hashes because they cannot affect future simulation.
-
-## Work bounds
-
-Existing fixed event/reaction budgets remain authoritative. Direct slider actions consume event budget and retain their cadence gate.
-
-No new dynamic allocation, recursive reaction processing or unbounded queue was introduced. The long-run material population test also checks model invariants while the scenes evolve.
-
-## Safety semantics
-
-Sodium-like and Oil + Fire remain stylized visual/game simulation content. Do not encode real reactive-metal, fuel, ignition, quantity or handling instructions into scene behavior or documentation.
+The shared native evaluator is the inspection tool for actual rendered output and deterministic input traces. Host elapsed times include the execution environment and must be reported separately from ESP32-S3 measurements. Ordinary firmware and minimal-bringup builds remain required; neither compilation nor native RGB captures establish physical LED readability, electrical current, IMU correctness or sustained device timing. Board-profile and physical-tuning authorities remain unchanged.

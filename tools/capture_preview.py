@@ -33,7 +33,7 @@ def trace_input(tick, pattern):
             "combo_event": int(tick % 600 == 450)}
 
 
-def capture(core, scenes, seed, ticks, pattern, output, animate):
+def capture(core, scenes, seed, ticks, pattern, output, animate, frame_stride=10):
     from PIL import Image, ImageDraw, ImageFont
     output.mkdir(parents=True, exist_ok=True)
     try:
@@ -52,6 +52,7 @@ def capture(core, scenes, seed, ticks, pattern, output, animate):
             fill=(142, 168, 174), font=small)
     report = {"source_fingerprint": core.fingerprint, "host": platform.platform(),
               "seed": str(seed), "input_pattern": pattern, "ticks": ticks,
+              "animation_frame_stride": frame_stride,
               "timing_domain": "Host wall-clock samples; scheduler outliers included; not ESP32 timing",
               "catalogue": core.catalogue, "scenes": []}
     for index, scene in enumerate(scenes):
@@ -62,7 +63,7 @@ def capture(core, scenes, seed, ticks, pattern, output, animate):
         for tick in range(ticks[-1] + 1):
             if tick:
                 session.step(trace_input(tick - 1, pattern))
-            if tick in ticks or (animate and tick % 10 == 0) or tick % 60 == 0:
+            if tick in ticks or (animate and tick % frame_stride == 0) or tick % 60 == 0:
                 snapshot = session.snapshot()
                 if not snapshot["valid"]:
                     raise RuntimeError(f"{scene['name']} invalid at tick {tick}")
@@ -74,7 +75,7 @@ def capture(core, scenes, seed, ticks, pattern, output, animate):
                 durations.append(snapshot["stats"]["step_us"])
                 if tick in ticks:
                     states.append(snapshot)
-                if animate and tick % 10 == 0:
+                if animate and tick % frame_stride == 0:
                     frame = Image.new("RGB", (256, 296), (11, 17, 23))
                     fd = ImageDraw.Draw(frame)
                     fd.text((12, 8), scene.get("title", scene["name"]), font=font, fill=(218, 237, 232))
@@ -94,7 +95,8 @@ def capture(core, scenes, seed, ticks, pattern, output, animate):
         strip.save(output / (scene["name"] + "-sequence.png"))
         if frames:
             frames[0].save(output / (scene["name"] + ".gif"), save_all=True,
-                           append_images=frames[1:], duration=167, loop=0, optimize=True)
+                           append_images=frames[1:], duration=max(20, round(1000 * frame_stride / 60)),
+                           loop=0, optimize=True)
         report["scenes"].append({"id": scene["id"], "name": scene["name"], "final_hash": final["hash"],
                                   "max_sampled_load": max_load, "max_sampled_population": max_population,
                                   "median_sampled_step_us": statistics.median(durations),
@@ -111,18 +113,22 @@ def capture(core, scenes, seed, ticks, pattern, output, animate):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path(".build/captures"))
-    parser.add_argument("--seed", type=int, default=3842019335)
+    parser.add_argument("--seed", type=int, default=0xE5007007)
     parser.add_argument("--ticks", default="0,60,180,600,1800")
     parser.add_argument("--pattern", choices=("rest", "handling"), default="handling")
     parser.add_argument("--scene", type=int, action="append")
     parser.add_argument("--animate", action="store_true")
+    parser.add_argument("--frame-stride", type=int, default=10,
+                        help="Logical ticks between animation frames (1..600; GIF minimum20ms)")
     args = parser.parse_args()
     core = NativeCore()
     scenes = [s for s in core.catalogue["scenes"] if args.scene is None or s["id"] in args.scene]
     ticks = sorted(set(int(x) for x in args.ticks.split(",")))
     if not scenes or not ticks or ticks[0] < 0 or ticks[-1] > 216000:
         parser.error("Choose known scenes and capture ticks in 0..216000")
-    capture(core, scenes, args.seed, ticks, args.pattern, args.output, args.animate)
+    if not 1 <= args.frame_stride <= 600:
+        parser.error("Animation frame stride must be in 1..600")
+    capture(core, scenes, args.seed, ticks, args.pattern, args.output, args.animate, args.frame_stride)
 
 
 if __name__ == "__main__":

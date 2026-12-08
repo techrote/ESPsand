@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <limits>
 
+#include <espsand/sim/scene_limits.hpp>
+
 namespace espsand::sim {
 namespace {
 
@@ -12,6 +14,8 @@ constexpr std::uint64_t kFnvPrime = 1099511628211ULL;
 constexpr std::uint32_t kStateHashMagic = 0x45535034U;
 constexpr std::uint8_t kFixtureCenterX = static_cast<std::uint8_t>(kWorldWidth / 2U);
 constexpr std::uint8_t kFixtureCenterY = static_cast<std::uint8_t>(kWorldHeight / 2U);
+constexpr DynamicsConfig kProductDynamics{false, kProductMaterialCellLimit, true};
+constexpr DynamicsConfig kAdvancedProductDynamics{true, kProductMaterialCellLimit, true};
 
 class StableHasher {
 public:
@@ -227,7 +231,7 @@ void Model::step(const InputFrame& input) noexcept {
     material_scene_stats_ =
         material_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
     dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
-                                            DynamicsConfig{true, 15});
+                                            kAdvancedProductDynamics);
     material_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
                                    material_scene_stats_);
     ++tick_;
@@ -235,7 +239,8 @@ void Model::step(const InputFrame& input) noexcept {
   }
   if (is_ecology_scene(config_.scene)) {
     ecology_stats_ = ecology_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     ecology_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_}, ecology_stats_);
     ++tick_;
     return;
@@ -247,26 +252,30 @@ void Model::step(const InputFrame& input) noexcept {
   case SceneId::kLavaWater:
     lava_water_stats_ =
         lava_water_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     lava_water_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
                                      lava_water_stats_);
     break;
   case SceneId::kSodiumWater:
     sodium_water_stats_ =
         sodium_water_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     sodium_water_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
                                        sodium_water_stats_);
     break;
   case SceneId::kOilFire:
     oil_fire_stats_ = oil_fire_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     oil_fire_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_}, oil_fire_stats_);
     break;
   case SceneId::kMossGarden:
     moss_garden_stats_ =
         moss_garden_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     moss_garden_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
                                       moss_garden_stats_);
     break;
@@ -331,6 +340,15 @@ MaterialSceneState Model::material_scene_state() const noexcept {
 bool Model::invariants_hold() const noexcept {
   if (!world_.invariants_hold()) {
     return false;
+  }
+
+  if (is_product_scene(config_.scene)) {
+    const auto totals = world_.totals();
+    for (std::size_t material = 1; material < kMaterialCount; ++material) {
+      if (totals.cell_count[material] > kProductMaterialCellLimit) {
+        return false;
+      }
+    }
   }
 
   if (is_material_scene(config_.scene)) {

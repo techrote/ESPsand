@@ -622,8 +622,12 @@ void EcologyScene::update_biomass(EcologyTickContext context, EcologySceneStats&
       const bool lichen_phototroph =
           state_.kind == EcologyKind::kLichenMutualism && cell->material == MaterialId::kMoss;
       // Lichen moss relies on fungal mineral extraction; it cannot take the same substrate.
+      // Full algae need maintenance intake rather than indefinite growth-rate uptake;
+      // leaving dissolved resources available lets settled grazers recover and return.
+      const unsigned intake_limit =
+          cell->material == MaterialId::kAlgae && cell->mass >= 200U ? 1U : (fungus ? 5U : 3U);
       const unsigned uptake =
-          lichen_phototroph ? 0U : std::min<unsigned>(state_.nutrient[index], fungus ? 5U : 3U);
+          lichen_phototroph ? 0U : std::min<unsigned>(state_.nutrient[index], intake_limit);
       state_.nutrient[index] = subtract_byte(state_.nutrient[index], uptake);
       state_.moisture[index] = subtract_byte(state_.moisture[index], 1U);
       stats.resource_uptake = static_cast<std::uint16_t>(stats.resource_uptake + uptake);
@@ -753,9 +757,11 @@ void EcologyScene::update_organisms(EcologyTickContext context, EcologySceneStat
     }
 
     if (organism.dormant) {
+      // Require the actual 24-unit reactivation cost, not a surplus that integer
+      // diffusion may never deliver to settled cysts in an otherwise wet habitat.
       bool suitable =
           state_.moisture[local_index] >= 12U &&
-          (state_.nutrient[local_index] >= 48U || food_near_cyst(context.world, organism));
+          (state_.nutrient[local_index] >= 24U || food_near_cyst(context.world, organism));
       if (organism.kind == MicroorganismKind::kHunter) {
         suitable = false;
         for (const Microorganism& prey : state_.organisms) {
