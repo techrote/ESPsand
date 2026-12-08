@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "passed": true,
+  "core_fingerprint": "d7a5261b411b0f1559d5e6323ef4248c177094cc84dc56474613043334e53cd4",
+  "build_git_commit": "eebe1bc9a443e182c1bfdf634b48677aacd414d8",
+  "build_working_tree_dirty": false,
+  "emscripten_version": "3.1.74",
+  "html_sha256": "08e5cdabe78d4d9997e1ca7159c2596b1eaf25c6a55c332ceadbaca9c623b085",
+  "native_cpu_architecture": "x86_64",
+  "native_elapsed_seconds": 1.7323443159999954,
+  "seeds": [
+    "1",
+    "9007199254740993",
+    "18446744073709551615"
+  ],
+  "trace_ticks": 360,
+  "cases": 60,
+  "checkpoints": [
+    0,
+    1,
+    37,
+    120,
+    240,
+    360
+  ],
+  "comparison_scope": "Every snapshot field except the four measured execution timings; all six LED projections, internal views, full cell/ecology state, population and bounded-work/output diagnostics included",
+  "timing_domain": "host/native and Node/WebAssembly execution; no ESP32 timing or physical LED observations",
+  "wasm": {
+    "passed": true,
+    "node_version": "v24.22.3",
+    "checked_snapshots": 360,
+    "checked_projection_frames": 2160,
+    "simulated_ticks": 21600,
+    "adversarial_checks": 34,
+    "final_hashes": [
+      {
+        "scene": "lava_water",
+        "seed": "1",
+        "hash": "76813b7425696da2"
+      },
+      {
+        "scene": "lava_water",
+        "seed": "9007199254740993",
+        "hash": "dd31b7b8bd7fb282"
+      },
+      {
+        "scene": "lava_water",
+        "seed": "18446744073709551615",
+        "hash": "53e326b335ae3e52"
+      },
+      {
+        "scene": "sodium_water",
+        "seed": "1",
+        "hash": "194d74af1a09409a"
+      },
+      {
+        "scene": "sodium_water",
+        "seed": "9007199254740993",
+        "hash": "d66405d2120cd171"
+      },
+      {
+        "scene": "sodium_water",
+        "seed": "18446744073709551615",
+        "hash": "a415cfc8cbe9c3f9"
+      },
+      {
+        "scene": "oil_fire",
+        "seed": "1",
+        "hash": "9d2d9c7e08aeb286"
+      },
+      {
+        "scene": "oil_fire",
+        "seed": "9007199254740993",
+        "hash": "07f1d3bb1e206638"
+      },
+      {
+        "scene": "oil_fire",
+        "seed": "18446744073709551615",
+        "hash": "931b27f5ae5a0da0"
+      },
+      {
+        "scene": "moss_garden",
+        "seed": "1",
+        "hash": "5024db9afa266ea9"
+      },
+      {
+        "scene": "moss_garden",
+        "seed": "9007199254740993",
+        "hash": "c5647f8c0f7e33ce"
+      },
+      {
+        "scene": "moss_garden",
+        "seed": "18446744073709551615",
+        "hash": "4f9e01d6ec7e68be"
+      },
+      {
+        "scene": "hydrothermal",
+        "seed": "1",
+        "hash": "8c96b126f86df694"
+      },
+      {
+        "scene": "hydrothermal",
+        "seed": "9007199254740993",
+        "hash": "68f41d2c3db2f717"
+      },
+      {
+        "scene": "hydrothermal",
+        "seed": "18446744073709551615",
+        "hash": "4be1eb9398ce85c0"
+      },
+      {
+        "scene": "density_tumbler",
+        "seed": "1",
+        "hash": "98fb1567f3dfd0d9"
+      },
+      {
+        "scene": "density_tumbler",
+        "seed": "9007199254740993",
+        "hash": "e0903cc5aaf1b4cb"
+      },
+      {
+        "scene": "density_tumbler",
+        "seed": "18446744073709551615",
+        "hash": "d35ea5b351955a10"
+      },
+      {
+        "scene": "vapour_chamber",
+        "seed": "1",
+        "hash": "000ef168670d70a2"
+      },
+      {
+        "scene": "vapour_chamber",
+        "seed": "9007199254740993",
+        "hash": "3ea2c427bd0e93a4"
+      },
+      {
+        "scene": "vapour_chamber",
+        "seed": "18446744073709551615",
+        "hash": "1c167c078cf90749"
+      },
+      {
+        "scene": "crystal_geode",
+        "seed": "1",
+        "hash": "e057dad981aff3d8"
+      },
+      {
+        "scene": "crystal_geode",
+        "seed": "9007199254740993",
+        "hash": "e9e60bdfd1c427b5"
+      },
+      {
+        "scene": "crystal_geode",
+        "seed": "18446744073709551615",
+        "hash": "663c519493037d1a"
+      },
+      {
+        "scene": "tidal_sand",
+        "seed": "1",
+        "hash": "188fd7fd56d2360a"
+      },
+      {
+        "scene": "tidal_sand",
+        "seed": "9007199254740993",
+        "hash": "900fc46b1ddc4214"
+      },
+      {
+        "scene": "tidal_sand",
+        "seed": "18446744073709551615",
+        "hash": "cebf4a9d4b09cde3"
+      },
+      {
+        "scene": "thaw_spring",
+        "seed": "1",
+        "hash": "baa7ca36d4895246"
+      },
+      {
+        "scene": "thaw_spring",
+        "seed": "9007199254740993",
+        "hash": "ea3798e29c406428"
+      },
+      {
+        "scene": "thaw_spring",
+        "seed": "18446744073709551615",
+        "hash": "e4221a9be207bfff"
+      },
+      {
+        "scene": "cohesive_drops",
+        "seed": "1",
+        "hash": "229a89651df109cc"
+      },
+      {
+        "scene": "cohesive_drops",
+        "seed": "9007199254740993",
+        "hash": "a7562b6a1b591292"
+      },
+      {
+        "scene": "cohesive_drops",
+        "seed": "18446744073709551615",
+        "hash": "9940ee61ade99beb"
+      },
+      {
+        "scene": "ember_vein",
+        "seed": "1",
+        "hash": "7171fe067bf37de3"
+      },
+      {
+        "scene": "ember_vein",
+        "seed": "9007199254740993",
+        "hash": "598d454d1cf2f893"
+      },
+      {
+        "scene": "ember_vein",
+        "seed": "18446744073709551615",
+        "hash": "bc298bc0fdc089ca"
+      },
+      {
+        "scene": "rainshadow",
+        "seed": "1",
+        "hash": "e1858e8bbc976dc4"
+      },
+      {
+        "scene": "rainshadow",
+        "seed": "9007199254740993",
+        "hash": "c5ad7748650b9e60"
+      },
+      {
+        "scene": "rainshadow",
+        "seed": "18446744073709551615",
+        "hash": "67c3c2a545f373ff"
+      },
+      {
+        "scene": "root_wells",
+        "seed": "1",
+        "hash": "c9e401adda092bd2"
+      },
+      {
+        "scene": "root_wells",
+        "seed": "9007199254740993",
+        "hash": "8726ffa8fe671e93"
+      },
+      {
+        "scene": "root_wells",
+        "seed": "18446744073709551615",
+        "hash": "27d6a349381de693"
+      },
+      {
+        "scene": "mycelial_exchange",
+        "seed": "1",
+        "hash": "97f6ec42be24f758"
+      },
+      {
+        "scene": "mycelial_exchange",
+        "seed": "9007199254740993",
+        "hash": "72f7d32b99223d2f"
+      },
+      {
+        "scene": "mycelial_exchange",
+        "seed": "18446744073709551615",
+        "hash": "05b41d412f6af46a"
+      },
+      {
+        "scene": "predator_prey",
+        "seed": "1",
+        "hash": "dc13b1d63859ac6e"
+      },
+      {
+        "scene": "predator_prey",
+        "seed": "9007199254740993",
+        "hash": "eb8580f8c6fcdae4"
+      },
+      {
+        "scene": "predator_prey",
+        "seed": "18446744073709551615",
+        "hash": "5fd84d420f0bc01f"
+      },
+      {
+        "scene": "floating_colonies",
+        "seed": "1",
+        "hash": "0dcab4f3a908b768"
+      },
+      {
+        "scene": "floating_colonies",
+        "seed": "9007199254740993",
+        "hash": "8937f62a11aa6e56"
+      },
+      {
+        "scene": "floating_colonies",
+        "seed": "18446744073709551615",
+        "hash": "8086edd55a32a251"
+      },
+      {
+        "scene": "lichen_mutualism",
+        "seed": "1",
+        "hash": "4fe17d58683e2fe4"
+      },
+      {
+        "scene": "lichen_mutualism",
+        "seed": "9007199254740993",
+        "hash": "3f77777b3d628f43"
+      },
+      {
+        "scene": "lichen_mutualism",
+        "seed": "18446744073709551615",
+        "hash": "1cc556b3d8f59068"
+      },
+      {
+        "scene": "spore_succession",
+        "seed": "1",
+        "hash": "0fcd087f30697cb8"
+      },
+      {
+        "scene": "spore_succession",
+        "seed": "9007199254740993",
+        "hash": "da5882bb100d9119"
+      },
+      {
+        "scene": "spore_succession",
+        "seed": "18446744073709551615",
+        "hash": "370fd4b871c7c4a2"
+      },
+      {
+        "scene": "metabolic_reef",
+        "seed": "1",
+        "hash": "96fe693caea4e6a3"
+      },
+      {
+        "scene": "metabolic_reef",
+        "seed": "9007199254740993",
+        "hash": "980303d1312780e9"
+      },
+      {
+        "scene": "metabolic_reef",
+        "seed": "18446744073709551615",
+        "hash": "5ca17381368f58ba"
+      }
+    ],
+    "mismatches": [],
+    "standalone_loader": {
+      "passed": true,
+      "environment": "Node VM; browser loader branch, file URL, network disabled",
+      "scripts_inlined": 4,
+      "seed": "18446744073709551615",
+      "replayed_ticks": 37,
+      "hash": "786201f42bf2d3d9",
+      "network_attempts": 0,
+      "actual_browser_test": false
+    },
+    "elapsed_seconds": 2.229657038
+  }
+}

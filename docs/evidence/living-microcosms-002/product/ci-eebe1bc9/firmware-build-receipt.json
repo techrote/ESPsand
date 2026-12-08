@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "source": {
+    "commit": "eebe1bc9a443e182c1bfdf634b48677aacd414d8",
+    "tree": "3d98ea20bc805a1eac0926ca9ed13f77d317c939",
+    "dirty": false,
+    "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "binaries": [
+    {
+      "path": ".pio/build/esp32s3/firmware.bin",
+      "bytes": 485440,
+      "sha256": "54537692363809eaa7907c35ecf92df33b3a41d2b870893c634a8abd89c02298"
+    },
+    {
+      "path": ".pio/build/esp32s3/firmware.elf",
+      "bytes": 12123324,
+      "sha256": "ac51991c154b09beb48eabbdd7925c90c381f7913a3a03e865b37032421d6f6b"
+    },
+    {
+      "path": ".pio/build/esp32s3/bootloader.bin",
+      "bytes": 15104,
+      "sha256": "e01a2300de23c8d601e9f2a37684b5dbc83ae37132d5a8833e23520afd895f92"
+    },
+    {
+      "path": ".pio/build/esp32s3/partitions.bin",
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    },
+    {
+      "path": ".pio/build/esp32s3/firmware.map",
+      "bytes": 10542642,
+      "sha256": "34b50c47673071ed01109a3c5ee17187177dec6baff27f9cbf7672db1b44048d"
+    },
+    {
+      "path": ".pio/build/esp32s3_bringup/firmware.bin",
+      "bytes": 408800,
+      "sha256": "82cc6256d4f7e0a7350dd2d1e1a9ca6d187981409b0d38fc224e0f5bc9867000"
+    },
+    {
+      "path": ".pio/build/esp32s3_bringup/firmware.elf",
+      "bytes": 10137116,
+      "sha256": "06605d72cb93852593dcdec5ef2685c454e07d1116e32f1be3e8978d48dc859a"
+    },
+    {
+      "path": ".pio/build/esp32s3_bringup/bootloader.bin",
+      "bytes": 15104,
+      "sha256": "e01a2300de23c8d601e9f2a37684b5dbc83ae37132d5a8833e23520afd895f92"
+    },
+    {
+      "path": ".pio/build/esp32s3_bringup/partitions.bin",
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    },
+    {
+      "path": ".pio/build/esp32s3_bringup/firmware.map",
+      "bytes": 10484939,
+      "sha256": "06d0f0fba96057004e7cd2774a5a4e582c4bdca6b18e094a3a170b377ddbead2"
+    }
+  ],
+  "verified_at_utc": "2026-12-08T19:04:20.317026+00:00",
+  "checks": [
+    "format",
+    "native Unity",
+    "native evaluator",
+    "esp32s3 compile",
+    "esp32s3_bringup compile"
+  ]
+}

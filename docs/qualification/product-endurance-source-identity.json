@@ -1,0 +1,423 @@
+{
+  "qualified_source_commit": "bc90f9021020dbf4e813ec6723a89080aa4733c5",
+  "checked_integrated_commit": "f5943a0fd4be80e34cae1b6d52b8daed3f1176d0",
+  "recorded_provenance_sha256": "47aca38c2b3eb0cdcc7487f8c9cc6ee622098dfa358d3171cfff4fb5eb1a6534",
+  "source_file_count": 56,
+  "source_path_set_equal": true,
+  "source_worktree_clean": true,
+  "source_differences_since_qualified_commit": [],
+  "all_source_bytes_match": true,
+  "harness_unchanged_from_baseline": true,
+  "source_files": [
+    {
+      "path": "src/app/scene_runtime.cpp",
+      "recorded_sha256": "b0061d2177cfdde07bd84eea7f7b5c5dd23f6d5da90961a31ebaedac7d14f666",
+      "committed_sha256": "b0061d2177cfdde07bd84eea7f7b5c5dd23f6d5da90961a31ebaedac7d14f666",
+      "worktree_sha256": "b0061d2177cfdde07bd84eea7f7b5c5dd23f6d5da90961a31ebaedac7d14f666",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/core/foundation.hpp",
+      "recorded_sha256": "460ff871cfdbd5659708fa2bee63e2b4a26fb3f7987fa31bda7f9c928193b4ae",
+      "committed_sha256": "460ff871cfdbd5659708fa2bee63e2b4a26fb3f7987fa31bda7f9c928193b4ae",
+      "worktree_sha256": "460ff871cfdbd5659708fa2bee63e2b4a26fb3f7987fa31bda7f9c928193b4ae",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/input/axis_transform.hpp",
+      "recorded_sha256": "ca9402104424de912dde849ac602633599b59cd10e84d473ef0c9170924d840a",
+      "committed_sha256": "ca9402104424de912dde849ac602633599b59cd10e84d473ef0c9170924d840a",
+      "worktree_sha256": "ca9402104424de912dde849ac602633599b59cd10e84d473ef0c9170924d840a",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/input/button_gesture.hpp",
+      "recorded_sha256": "5353296a4da53ddea1bdd7c6d76b2c7796dddea35f4cfcb8fb2113f6738184cf",
+      "committed_sha256": "5353296a4da53ddea1bdd7c6d76b2c7796dddea35f4cfcb8fb2113f6738184cf",
+      "worktree_sha256": "5353296a4da53ddea1bdd7c6d76b2c7796dddea35f4cfcb8fb2113f6738184cf",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/input/motion_interpreter.hpp",
+      "recorded_sha256": "f809b78c1451e2502616a465b7114e888055ba73c566e4af0d6d385fd67487ae",
+      "committed_sha256": "f809b78c1451e2502616a465b7114e888055ba73c566e4af0d6d385fd67487ae",
+      "worktree_sha256": "f809b78c1451e2502616a465b7114e888055ba73c566e4af0d6d385fd67487ae",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/input/touch_normalizer.hpp",
+      "recorded_sha256": "0df93c95c4f63c4cb9ad9227cd7ab3b97a1b92ffc21ba8f5aad77ff014f0f0e1",
+      "committed_sha256": "0df93c95c4f63c4cb9ad9227cd7ab3b97a1b92ffc21ba8f5aad77ff014f0f0e1",
+      "worktree_sha256": "0df93c95c4f63c4cb9ad9227cd7ab3b97a1b92ffc21ba8f5aad77ff014f0f0e1",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/input/touch_semantics.hpp",
+      "recorded_sha256": "7ec7d55938e4b685aac62213570c6499db4f10ad7669be24b62575a072ebecd3",
+      "committed_sha256": "7ec7d55938e4b685aac62213570c6499db4f10ad7669be24b62575a072ebecd3",
+      "worktree_sha256": "7ec7d55938e4b685aac62213570c6499db4f10ad7669be24b62575a072ebecd3",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/io/interfaces.hpp",
+      "recorded_sha256": "412b8205da5f409280cb0e1dcc6c31beb34a1c47b92a42a7116f029f37f9aab7",
+      "committed_sha256": "412b8205da5f409280cb0e1dcc6c31beb34a1c47b92a42a7116f029f37f9aab7",
+      "worktree_sha256": "412b8205da5f409280cb0e1dcc6c31beb34a1c47b92a42a7116f029f37f9aab7",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/io/null_touch_zones.hpp",
+      "recorded_sha256": "ec0e4bb3858e66def4562bd9ea303161ff84a3f086a3e306b8c33501b0c0c423",
+      "committed_sha256": "ec0e4bb3858e66def4562bd9ea303161ff84a3f086a3e306b8c33501b0c0c423",
+      "worktree_sha256": "ec0e4bb3858e66def4562bd9ea303161ff84a3f086a3e306b8c33501b0c0c423",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/io/touch_types.hpp",
+      "recorded_sha256": "5e8349e83001302f91da68a5fe7873de0f1781a09774702fa8e185bc33274a52",
+      "committed_sha256": "5e8349e83001302f91da68a5fe7873de0f1781a09774702fa8e185bc33274a52",
+      "worktree_sha256": "5e8349e83001302f91da68a5fe7873de0f1781a09774702fa8e185bc33274a52",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/io/types.hpp",
+      "recorded_sha256": "50543a7ac85ed7e548c07e96af40d99f5278e54ea44447adc127deb9ff9e1588",
+      "committed_sha256": "50543a7ac85ed7e548c07e96af40d99f5278e54ea44447adc127deb9ff9e1588",
+      "worktree_sha256": "50543a7ac85ed7e548c07e96af40d99f5278e54ea44447adc127deb9ff9e1588",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/render/output_limiter.hpp",
+      "recorded_sha256": "dccdaa8addb3d126c0c9673ae35d3c55b79aaa0203a8202057cbccce0aaadb81",
+      "committed_sha256": "dccdaa8addb3d126c0c9673ae35d3c55b79aaa0203a8202057cbccce0aaadb81",
+      "worktree_sha256": "dccdaa8addb3d126c0c9673ae35d3c55b79aaa0203a8202057cbccce0aaadb81",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/render/product_view.hpp",
+      "recorded_sha256": "9d21bfc5e3db2d8946d934ea3fed49f4ae619f577c87ce86c23186c25f5cf28b",
+      "committed_sha256": "9d21bfc5e3db2d8946d934ea3fed49f4ae619f577c87ce86c23186c25f5cf28b",
+      "worktree_sha256": "9d21bfc5e3db2d8946d934ea3fed49f4ae619f577c87ce86c23186c25f5cf28b",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/render/scene_effects.hpp",
+      "recorded_sha256": "a2a1e978f498a93567e067454bacc2a8c677f338f4d7de0be77ed567e40ceef7",
+      "committed_sha256": "a2a1e978f498a93567e067454bacc2a8c677f338f4d7de0be77ed567e40ceef7",
+      "worktree_sha256": "a2a1e978f498a93567e067454bacc2a8c677f338f4d7de0be77ed567e40ceef7",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/render/scene_presentation.hpp",
+      "recorded_sha256": "59d8853d4d13650e53256af67053f18dd1ce489c3c14ca2872a604ca8bbb4ce8",
+      "committed_sha256": "59d8853d4d13650e53256af67053f18dd1ce489c3c14ca2872a604ca8bbb4ce8",
+      "worktree_sha256": "59d8853d4d13650e53256af67053f18dd1ce489c3c14ca2872a604ca8bbb4ce8",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/render/world_renderer.hpp",
+      "recorded_sha256": "7ce6f242d9e3e2dcd58adad0cfd31be4ce5c55f6fad1cc8fcfd880fcee536531",
+      "committed_sha256": "7ce6f242d9e3e2dcd58adad0cfd31be4ce5c55f6fad1cc8fcfd880fcee536531",
+      "worktree_sha256": "7ce6f242d9e3e2dcd58adad0cfd31be4ce5c55f6fad1cc8fcfd880fcee536531",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/runtime/diagnostic_controller.hpp",
+      "recorded_sha256": "64cf27ffd582e68949aa8cde0d93f195b68c0cad9d12a629ae3090c0d9f46e6c",
+      "committed_sha256": "64cf27ffd582e68949aa8cde0d93f195b68c0cad9d12a629ae3090c0d9f46e6c",
+      "worktree_sha256": "64cf27ffd582e68949aa8cde0d93f195b68c0cad9d12a629ae3090c0d9f46e6c",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/runtime/input_accumulator.hpp",
+      "recorded_sha256": "13ad4fe64a6f87dc9f60e4a4d2051905bd31c1361e55aacfeb508c5f1b566dfa",
+      "committed_sha256": "13ad4fe64a6f87dc9f60e4a4d2051905bd31c1361e55aacfeb508c5f1b566dfa",
+      "worktree_sha256": "13ad4fe64a6f87dc9f60e4a4d2051905bd31c1361e55aacfeb508c5f1b566dfa",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/runtime/periodic_deadline.hpp",
+      "recorded_sha256": "9090d99c77fd52b1830a50ea950fcf63f23d0ceed942a0121f5c85af9948cf1c",
+      "committed_sha256": "9090d99c77fd52b1830a50ea950fcf63f23d0ceed942a0121f5c85af9948cf1c",
+      "worktree_sha256": "9090d99c77fd52b1830a50ea950fcf63f23d0ceed942a0121f5c85af9948cf1c",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/dynamics.hpp",
+      "recorded_sha256": "0549e46e2ae80b71998e7eadde16eb709dc5bee6a5eb8fe3a7697f4ece25a900",
+      "committed_sha256": "0549e46e2ae80b71998e7eadde16eb709dc5bee6a5eb8fe3a7697f4ece25a900",
+      "worktree_sha256": "0549e46e2ae80b71998e7eadde16eb709dc5bee6a5eb8fe3a7697f4ece25a900",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/ecology_scenes.hpp",
+      "recorded_sha256": "004239c976c9ddfa548a19118584fa3f55448f63758b46b8c287dfac3596338a",
+      "committed_sha256": "004239c976c9ddfa548a19118584fa3f55448f63758b46b8c287dfac3596338a",
+      "worktree_sha256": "004239c976c9ddfa548a19118584fa3f55448f63758b46b8c287dfac3596338a",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/energetic_scenes.hpp",
+      "recorded_sha256": "d20b13ad29a8b28250c40ce0195e76379ee32b2b80179f0ecc53890767e30ca6",
+      "committed_sha256": "d20b13ad29a8b28250c40ce0195e76379ee32b2b80179f0ecc53890767e30ca6",
+      "worktree_sha256": "d20b13ad29a8b28250c40ce0195e76379ee32b2b80179f0ecc53890767e30ca6",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/input_frame.hpp",
+      "recorded_sha256": "0a990d57c14de3d9e00b1e8fc32ec01f5ef4237f594ca0c19de5ba14f9eabcf1",
+      "committed_sha256": "0a990d57c14de3d9e00b1e8fc32ec01f5ef4237f594ca0c19de5ba14f9eabcf1",
+      "worktree_sha256": "0a990d57c14de3d9e00b1e8fc32ec01f5ef4237f594ca0c19de5ba14f9eabcf1",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/lava_water_scene.hpp",
+      "recorded_sha256": "d609b33dfe009d485feba6990cc9049cd2c009873a13ca9a13042cd5cd632571",
+      "committed_sha256": "d609b33dfe009d485feba6990cc9049cd2c009873a13ca9a13042cd5cd632571",
+      "worktree_sha256": "d609b33dfe009d485feba6990cc9049cd2c009873a13ca9a13042cd5cd632571",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/material_scenes.hpp",
+      "recorded_sha256": "f50cbc4aeb71e6d5f3f913a475ed0cd4e9df37579da82e83f5f9de7518e537cf",
+      "committed_sha256": "f50cbc4aeb71e6d5f3f913a475ed0cd4e9df37579da82e83f5f9de7518e537cf",
+      "worktree_sha256": "f50cbc4aeb71e6d5f3f913a475ed0cd4e9df37579da82e83f5f9de7518e537cf",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/materials.hpp",
+      "recorded_sha256": "40fbff107bd9f0033172b8f1bf828f8da2758526f7596415f284159ce8dad902",
+      "committed_sha256": "40fbff107bd9f0033172b8f1bf828f8da2758526f7596415f284159ce8dad902",
+      "worktree_sha256": "40fbff107bd9f0033172b8f1bf828f8da2758526f7596415f284159ce8dad902",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/model.hpp",
+      "recorded_sha256": "41df11b5031acc1aab316d699efe624707f64d17f6f24174c2bf46f887c64757",
+      "committed_sha256": "41df11b5031acc1aab316d699efe624707f64d17f6f24174c2bf46f887c64757",
+      "worktree_sha256": "41df11b5031acc1aab316d699efe624707f64d17f6f24174c2bf46f887c64757",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/moss_garden_scene.hpp",
+      "recorded_sha256": "eeefc143e08ff82cfa334bc2fab21ba5b470bfce63547f4025fdf58e95a7f89f",
+      "committed_sha256": "eeefc143e08ff82cfa334bc2fab21ba5b470bfce63547f4025fdf58e95a7f89f",
+      "worktree_sha256": "eeefc143e08ff82cfa334bc2fab21ba5b470bfce63547f4025fdf58e95a7f89f",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/prng.hpp",
+      "recorded_sha256": "5f91c50e5f771395fd1399d4a293866b94b4d573a09605d6eaf6a9fce844d0bd",
+      "committed_sha256": "5f91c50e5f771395fd1399d4a293866b94b4d573a09605d6eaf6a9fce844d0bd",
+      "worktree_sha256": "5f91c50e5f771395fd1399d4a293866b94b4d573a09605d6eaf6a9fce844d0bd",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/scene_limits.hpp",
+      "recorded_sha256": "d125a350f15300c65b2de22155de050c77c11cc4282d44976702350bfd9799eb",
+      "committed_sha256": "d125a350f15300c65b2de22155de050c77c11cc4282d44976702350bfd9799eb",
+      "worktree_sha256": "d125a350f15300c65b2de22155de050c77c11cc4282d44976702350bfd9799eb",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/work_budget.hpp",
+      "recorded_sha256": "19fba18a988d16b38a1feae03ebd31dde051b3ee1498a899b49df9253e0774d0",
+      "committed_sha256": "19fba18a988d16b38a1feae03ebd31dde051b3ee1498a899b49df9253e0774d0",
+      "worktree_sha256": "19fba18a988d16b38a1feae03ebd31dde051b3ee1498a899b49df9253e0774d0",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/include/espsand/sim/world.hpp",
+      "recorded_sha256": "c279da959d00eec205b09e983d3051095f7a6922087a8c307ca4508d0eb0e55f",
+      "committed_sha256": "c279da959d00eec205b09e983d3051095f7a6922087a8c307ca4508d0eb0e55f",
+      "worktree_sha256": "c279da959d00eec205b09e983d3051095f7a6922087a8c307ca4508d0eb0e55f",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/library.json",
+      "recorded_sha256": "2d17fb6c20bf7807c4799c6245546b2784ac04507a686242b82d33b3791bd60d",
+      "committed_sha256": "2d17fb6c20bf7807c4799c6245546b2784ac04507a686242b82d33b3791bd60d",
+      "worktree_sha256": "2d17fb6c20bf7807c4799c6245546b2784ac04507a686242b82d33b3791bd60d",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/axis_transform.cpp",
+      "recorded_sha256": "c9401175352d4121725a4bdf017d1a4a6784b93d05ab61a77364ffa130d5ec56",
+      "committed_sha256": "c9401175352d4121725a4bdf017d1a4a6784b93d05ab61a77364ffa130d5ec56",
+      "worktree_sha256": "c9401175352d4121725a4bdf017d1a4a6784b93d05ab61a77364ffa130d5ec56",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/button_gesture.cpp",
+      "recorded_sha256": "8c2b2c8fac004b39a472185c788a61336f0d5161241ed6d1e99bbf44e81ef50d",
+      "committed_sha256": "8c2b2c8fac004b39a472185c788a61336f0d5161241ed6d1e99bbf44e81ef50d",
+      "worktree_sha256": "8c2b2c8fac004b39a472185c788a61336f0d5161241ed6d1e99bbf44e81ef50d",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/diagnostic_controller.cpp",
+      "recorded_sha256": "745678d883e059742aef27003c4b076d5d6b4cc79d460d1493d24b769925e767",
+      "committed_sha256": "745678d883e059742aef27003c4b076d5d6b4cc79d460d1493d24b769925e767",
+      "worktree_sha256": "745678d883e059742aef27003c4b076d5d6b4cc79d460d1493d24b769925e767",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/dynamics.cpp",
+      "recorded_sha256": "1de90401c6ac28d704a72c25c9dfe1d80c1e7cdd58c28618009c63514b504f25",
+      "committed_sha256": "1de90401c6ac28d704a72c25c9dfe1d80c1e7cdd58c28618009c63514b504f25",
+      "worktree_sha256": "1de90401c6ac28d704a72c25c9dfe1d80c1e7cdd58c28618009c63514b504f25",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/ecology_scenes.cpp",
+      "recorded_sha256": "f38db3f51554a96b8559cd235aa8d40190121cf69e7dadace45667f5c410b48b",
+      "committed_sha256": "f38db3f51554a96b8559cd235aa8d40190121cf69e7dadace45667f5c410b48b",
+      "worktree_sha256": "f38db3f51554a96b8559cd235aa8d40190121cf69e7dadace45667f5c410b48b",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/energetic_scenes.cpp",
+      "recorded_sha256": "91dc73ae24ef047e624fc7d6f3c2f4086eb5029c20b4e1496fdd448bb0a5457e",
+      "committed_sha256": "91dc73ae24ef047e624fc7d6f3c2f4086eb5029c20b4e1496fdd448bb0a5457e",
+      "worktree_sha256": "91dc73ae24ef047e624fc7d6f3c2f4086eb5029c20b4e1496fdd448bb0a5457e",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/foundation.cpp",
+      "recorded_sha256": "4a95c396c17939bb2f5813fb5665c5f69bbcce891007538479a1761b6adafad3",
+      "committed_sha256": "4a95c396c17939bb2f5813fb5665c5f69bbcce891007538479a1761b6adafad3",
+      "worktree_sha256": "4a95c396c17939bb2f5813fb5665c5f69bbcce891007538479a1761b6adafad3",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/input_accumulator.cpp",
+      "recorded_sha256": "7813201811859dd5e10a598a69e7ce83bbcff15d54717d6e09e1caeb8f5bf1aa",
+      "committed_sha256": "7813201811859dd5e10a598a69e7ce83bbcff15d54717d6e09e1caeb8f5bf1aa",
+      "worktree_sha256": "7813201811859dd5e10a598a69e7ce83bbcff15d54717d6e09e1caeb8f5bf1aa",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/input_frame.cpp",
+      "recorded_sha256": "73623020a6bc8252181f8817d829e00996821010f590da19be72bb73c35611b2",
+      "committed_sha256": "73623020a6bc8252181f8817d829e00996821010f590da19be72bb73c35611b2",
+      "worktree_sha256": "73623020a6bc8252181f8817d829e00996821010f590da19be72bb73c35611b2",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/lava_water_scene.cpp",
+      "recorded_sha256": "d586d2d78cfdb58756dc66a9a063cb893f783dead8af5cc54d863fd831429db4",
+      "committed_sha256": "d586d2d78cfdb58756dc66a9a063cb893f783dead8af5cc54d863fd831429db4",
+      "worktree_sha256": "d586d2d78cfdb58756dc66a9a063cb893f783dead8af5cc54d863fd831429db4",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/material_scenes.cpp",
+      "recorded_sha256": "6feef90d86dd03cae5b04fd342f121b6d34ce802ee215bf740dc4e56ca932c65",
+      "committed_sha256": "6feef90d86dd03cae5b04fd342f121b6d34ce802ee215bf740dc4e56ca932c65",
+      "worktree_sha256": "6feef90d86dd03cae5b04fd342f121b6d34ce802ee215bf740dc4e56ca932c65",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/model.cpp",
+      "recorded_sha256": "22c45cffd2c62cb6c75f8697289b1d402e378dbfdafcf3b22f5855512171874c",
+      "committed_sha256": "22c45cffd2c62cb6c75f8697289b1d402e378dbfdafcf3b22f5855512171874c",
+      "worktree_sha256": "22c45cffd2c62cb6c75f8697289b1d402e378dbfdafcf3b22f5855512171874c",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/moss_garden_scene.cpp",
+      "recorded_sha256": "6a45f89b09932cc6c8bc2b7d3af31782d22ff62084e972604f4e5caa8550761b",
+      "committed_sha256": "6a45f89b09932cc6c8bc2b7d3af31782d22ff62084e972604f4e5caa8550761b",
+      "worktree_sha256": "6a45f89b09932cc6c8bc2b7d3af31782d22ff62084e972604f4e5caa8550761b",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/motion_interpreter.cpp",
+      "recorded_sha256": "7fb96e2c33e86e1c3727e08a2e2fbdd256422773e1bd2b421424320364e360fb",
+      "committed_sha256": "7fb96e2c33e86e1c3727e08a2e2fbdd256422773e1bd2b421424320364e360fb",
+      "worktree_sha256": "7fb96e2c33e86e1c3727e08a2e2fbdd256422773e1bd2b421424320364e360fb",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/output_limiter.cpp",
+      "recorded_sha256": "feaa8137a2ca99675f0dc25ef65861eda83acd4bfc40666a4081e6b9df836084",
+      "committed_sha256": "feaa8137a2ca99675f0dc25ef65861eda83acd4bfc40666a4081e6b9df836084",
+      "worktree_sha256": "feaa8137a2ca99675f0dc25ef65861eda83acd4bfc40666a4081e6b9df836084",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/prng.cpp",
+      "recorded_sha256": "2b10b67f26f0d7f9724b85f97b61284eeaa7584f40a5ed3e7d7fc61f4fa374b2",
+      "committed_sha256": "2b10b67f26f0d7f9724b85f97b61284eeaa7584f40a5ed3e7d7fc61f4fa374b2",
+      "worktree_sha256": "2b10b67f26f0d7f9724b85f97b61284eeaa7584f40a5ed3e7d7fc61f4fa374b2",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/product_view.cpp",
+      "recorded_sha256": "947ba037260183c5bdf266d09738fe19facbe279fa4da252bbeb0aae1bd8d59a",
+      "committed_sha256": "947ba037260183c5bdf266d09738fe19facbe279fa4da252bbeb0aae1bd8d59a",
+      "worktree_sha256": "947ba037260183c5bdf266d09738fe19facbe279fa4da252bbeb0aae1bd8d59a",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/scene_effects.cpp",
+      "recorded_sha256": "d14d681a17b067db1a523a941900ff467487fb1b34c11f68143673bf4a77dce8",
+      "committed_sha256": "d14d681a17b067db1a523a941900ff467487fb1b34c11f68143673bf4a77dce8",
+      "worktree_sha256": "d14d681a17b067db1a523a941900ff467487fb1b34c11f68143673bf4a77dce8",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/scene_presentation.cpp",
+      "recorded_sha256": "f936429f92bf6bc0eaf27f07ee8df06c8e7cfd5c701181ac6765f170810d0f63",
+      "committed_sha256": "f936429f92bf6bc0eaf27f07ee8df06c8e7cfd5c701181ac6765f170810d0f63",
+      "worktree_sha256": "f936429f92bf6bc0eaf27f07ee8df06c8e7cfd5c701181ac6765f170810d0f63",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/touch_normalizer.cpp",
+      "recorded_sha256": "e2fa139f95beebaf5a96040b6c5f2b2bbca9fd244852e82a275378515bb4c607",
+      "committed_sha256": "e2fa139f95beebaf5a96040b6c5f2b2bbca9fd244852e82a275378515bb4c607",
+      "worktree_sha256": "e2fa139f95beebaf5a96040b6c5f2b2bbca9fd244852e82a275378515bb4c607",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/touch_semantics.cpp",
+      "recorded_sha256": "1122e65475181eb7675f6aa8bf8a5398fb199f9204164097e6b053870567e803",
+      "committed_sha256": "1122e65475181eb7675f6aa8bf8a5398fb199f9204164097e6b053870567e803",
+      "worktree_sha256": "1122e65475181eb7675f6aa8bf8a5398fb199f9204164097e6b053870567e803",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/world.cpp",
+      "recorded_sha256": "cf033a04ad528983e3e26f885dfb412b5552a63e4700349d36d82437e651bbe9",
+      "committed_sha256": "cf033a04ad528983e3e26f885dfb412b5552a63e4700349d36d82437e651bbe9",
+      "worktree_sha256": "cf033a04ad528983e3e26f885dfb412b5552a63e4700349d36d82437e651bbe9",
+      "matches": true
+    },
+    {
+      "path": "lib/espsand_core/src/world_renderer.cpp",
+      "recorded_sha256": "19104773848e434244b8753c327224b982978c1f4dce93785f04380d234ce228",
+      "committed_sha256": "19104773848e434244b8753c327224b982978c1f4dce93785f04380d234ce228",
+      "worktree_sha256": "19104773848e434244b8753c327224b982978c1f4dce93785f04380d234ce228",
+      "matches": true
+    }
+  ],
+  "harness_files": [
+    {
+      "path": "tools/product_endurance.cpp",
+      "baseline_sha256": "f6faec1cdd25943c636460a6a7b7ecc5b98e07a051916ca9350c5500ec25e873",
+      "recorded_sha256": "f6faec1cdd25943c636460a6a7b7ecc5b98e07a051916ca9350c5500ec25e873",
+      "committed_sha256": "f6faec1cdd25943c636460a6a7b7ecc5b98e07a051916ca9350c5500ec25e873",
+      "worktree_sha256": "f6faec1cdd25943c636460a6a7b7ecc5b98e07a051916ca9350c5500ec25e873",
+      "matches": true
+    },
+    {
+      "path": "tools/qualify_product.py",
+      "baseline_sha256": "ef2ac3d6fb507fbea4cc6534ac3dcb29b1ca2ec998aa10934abe135030b43fb6",
+      "recorded_sha256": "ef2ac3d6fb507fbea4cc6534ac3dcb29b1ca2ec998aa10934abe135030b43fb6",
+      "committed_sha256": "ef2ac3d6fb507fbea4cc6534ac3dcb29b1ca2ec998aa10934abe135030b43fb6",
+      "worktree_sha256": "ef2ac3d6fb507fbea4cc6534ac3dcb29b1ca2ec998aa10934abe135030b43fb6",
+      "matches": true
+    }
+  ]
+}

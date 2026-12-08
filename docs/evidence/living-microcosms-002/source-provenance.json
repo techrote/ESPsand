@@ -1,0 +1,15 @@
+{
+  "accepted_main": "fd509bfdd3e1a84e9cf097635d3f25a98a345759",
+  "qualified_core_local_commit": "bc90f9021020dbf4e813ec6723a89080aa4733c5",
+  "qualified_core_remote_commit": "eebe1bc9a443e182c1bfdf634b48677aacd414d8",
+  "verified_equal_tree": "3d98ea20bc805a1eac0926ca9ed13f77d317c939",
+  "core_fingerprint": "d7a5261b411b0f1559d5e6323ef4248c177094cc84dc56474613043334e53cd4",
+  "publication_policy": "GitHub connector creates a distinct commit identity. Trees are compared before updating the branch. The frozen local core qualification identity and its ancestors are retained in this source bundle; accepted main is its prerequisite. Later documentation/evidence identities may be outside this bundle; recorded compiled-file hashes bind those studies to the same core. Final firmware/evaluator manifests identify their exact later documentation/evidence head.",
+  "bundle": {
+    "path": "integrated-source-history.bundle",
+    "bytes": 694057,
+    "sha256": "7aa2cc5471aa797b9565eb07554019055078b23e5964cfcdebfca84cf9b7bae0",
+    "tip": "72442a6a8832d5b4daa7e861f4f444d505263463",
+    "prerequisite": "fd509bfdd3e1a84e9cf097635d3f25a98a345759"
+  }
+}

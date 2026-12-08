@@ -4,6 +4,8 @@ Twenty physically interactive material and ecological worlds for the **Waveshare
 
 This development branch is **experimental / Draft / HOLD**. Firmware, native evaluator and offline WebAssembly evaluator share the same C++ simulation and presentation code. Host qualification does not establish physical LED appearance, sensor sensitivity, target timing or sustained electrical limits.
 
+The [mission report](docs/qualification/LIVING_MICROCOSMS_002.md) records the retained scenes, actual captures, source provenance, measured resource costs and full qualification results. The [100-case endurance report](docs/qualification/PRODUCT_ENDURANCE.md) includes both the population defect it exposed and the unchanged passing rerun.
+
 ## Explore the anthology
 
 | Family | Worlds | Distinguishing processes |

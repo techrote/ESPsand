@@ -19,6 +19,7 @@ Individual checks:
 python tools/format.py --check
 python -m platformio test -e native
 python tools/test_preview.py
+python tools/test_build_receipt.py
 python -m platformio run -e esp32s3
 python -m platformio run -e esp32s3_bringup
 ~~~
@@ -87,15 +88,28 @@ Ember's initial front needs event-near capture: six-tick spacing resolves a rele
 
 The resolution experiment compiles actual dynamics against temporary 8/16/32 dimension overlays. Its common area projector and controlled transport fixtures are experiments; production World and WorldRenderer remain unchanged. Fixed-population and matched-area comparisons answer different questions and are reported separately.
 
+## Endurance and instrumented qualification
+
+Run the product witness after committing core/runtime changes. It compiles immutable committed blobs, runs two independent Models and product presentations per case, and records every source hash alongside host timing and causal activity:
+
+~~~sh
+python tools/qualify_product.py --output .build/product-endurance
+python tools/sanitizer_campaign.py --output .build/sanitizers
+~~~
+
+The default product campaign covers twenty scenes, hour-equivalent rest/handling runs and three adversarial burst seeds. It checks every tick's state, work and exact emitted RGB, with periodic complete replay hashes. The sanitizer campaign uses downloaded Unity sources from the ordinary native tests; it does not download dependencies. After firmware builds it can also record individual stack frames from the pinned Xtensa compiler. Neither host timings nor compiler frames are device measurements.
+
+Module studies remain distinct: `tools/qualify_ecology.cpp` and `tools/material_probe.cpp` expose controlled fixtures and may use different budgets/presentation settings. [TESTING_AND_CI.md](rag/TESTING_AND_CI.md) explains scope and evidence boundaries.
+
 ## Firmware artifacts and provenance
 
-After both builds finish on a clean tracked source tree:
+After `tools/ci.py` succeeds on a clean tracked source tree:
 
 ~~~sh
 python tools/package_firmware.py
 ~~~
 
-The package includes both variants' application binaries, bootloaders, partition tables, ELF files, available map files, hardware profile and SHA-256 manifest. The manifest records source commit and Git tree. Packaging refuses modified tracked sources. CI checks out the PR head itself, so the manifest identifies the reviewed source rather than an incidental synthetic merge commit.
+The package includes both variants' application binaries, bootloaders, partition tables, ELF files, available map files, hardware profile and SHA-256 manifest. The manifest records source commit and Git tree and embeds the successful build receipt. Packaging verifies frozen binary bytes against that receipt and reads profiles from the immutable commit. It refuses modified source, changed binaries or a later commit without a matching rerun. CI checks out the PR head itself, so the manifest identifies the reviewed source rather than an incidental synthetic merge commit.
 
 A package proves compilation. It does not establish a physical flash, target 60 Hz operation or a current/thermal soak.
 

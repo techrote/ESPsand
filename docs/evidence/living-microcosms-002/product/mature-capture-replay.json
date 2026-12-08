@@ -1,0 +1,107 @@
+{
+  "passed": true,
+  "scope": "Independently replayed native evaluator capture and full-product endurance witness agree on all20 final Model hashes. This comparison does not compare cross-tool RGB sequences because the endurance CSV records no RGB arrays.",
+  "seed": "3842011143",
+  "matches": [
+    {
+      "scene": "lava_water",
+      "tick": 216000,
+      "hash_hex": "57b942d4c2012bbe"
+    },
+    {
+      "scene": "sodium_water",
+      "tick": 216000,
+      "hash_hex": "fb0a5c36b0048281"
+    },
+    {
+      "scene": "oil_fire",
+      "tick": 216000,
+      "hash_hex": "4a56982bd6d1e759"
+    },
+    {
+      "scene": "moss_garden",
+      "tick": 216000,
+      "hash_hex": "357698e62a7c68c8"
+    },
+    {
+      "scene": "hydrothermal",
+      "tick": 216000,
+      "hash_hex": "d32e9ad5edaf73f8"
+    },
+    {
+      "scene": "density_tumbler",
+      "tick": 216000,
+      "hash_hex": "646e3b9090d2548d"
+    },
+    {
+      "scene": "vapour_chamber",
+      "tick": 216000,
+      "hash_hex": "b8520af987a4dde7"
+    },
+    {
+      "scene": "crystal_geode",
+      "tick": 216000,
+      "hash_hex": "2b5980d7659732a9"
+    },
+    {
+      "scene": "tidal_sand",
+      "tick": 216000,
+      "hash_hex": "67efa9a9dbadbd2c"
+    },
+    {
+      "scene": "thaw_spring",
+      "tick": 216000,
+      "hash_hex": "14568757e77788e0"
+    },
+    {
+      "scene": "cohesive_drops",
+      "tick": 216000,
+      "hash_hex": "5609318d639d05d0"
+    },
+    {
+      "scene": "ember_vein",
+      "tick": 216000,
+      "hash_hex": "874d32d3860f0a9d"
+    },
+    {
+      "scene": "rainshadow",
+      "tick": 216000,
+      "hash_hex": "2e01fb5532c93b68"
+    },
+    {
+      "scene": "root_wells",
+      "tick": 216000,
+      "hash_hex": "54b7ebd21235dcda"
+    },
+    {
+      "scene": "mycelial_exchange",
+      "tick": 216000,
+      "hash_hex": "95c3fae1968a71cb"
+    },
+    {
+      "scene": "predator_prey",
+      "tick": 216000,
+      "hash_hex": "254d17359348c2ba"
+    },
+    {
+      "scene": "floating_colonies",
+      "tick": 216000,
+      "hash_hex": "5c24185f0237befe"
+    },
+    {
+      "scene": "lichen_mutualism",
+      "tick": 216000,
+      "hash_hex": "78af26c7a348ed6f"
+    },
+    {
+      "scene": "spore_succession",
+      "tick": 216000,
+      "hash_hex": "9a4a2124c8b863ba"
+    },
+    {
+      "scene": "metabolic_reef",
+      "tick": 216000,
+      "hash_hex": "aa2224e5e42436b2"
+    }
+  ]
+}

@@ -56,5 +56,15 @@
     "lib/espsand_core/include/espsand/sim/work_budget.hpp": "19fba18a988d16b38a1feae03ebd31dde051b3ee1498a899b49df9253e0774d0",
     "lib/espsand_core/include/espsand/sim/world.hpp": "c279da959d00eec205b09e983d3051095f7a6922087a8c307ca4508d0eb0e55f"
   },
-  "limitations": "Shared EcologyScene and default DynamicsEngine with event/reaction budgets8. Downward rest input. Host-only elapsed step timings exclude invariant checks and output, but include scheduling interruptions. Not target timing or whole-Model benchmark. All late activity gates and every-tick invariants passed; fields/counters are actual native output."
+  "limitations": "Shared EcologyScene and default DynamicsEngine with event/reaction budgets8. Downward rest input. Host-only elapsed step timings exclude invariant checks and output, but include scheduling interruptions. Not target timing or whole-Model benchmark. All late activity gates and every-tick invariants passed; fields/counters are actual native output.",
+  "source_archive": {
+    "file": "ecology-seed-sweep-source.bundle",
+    "sha256": "51742a72cf4a40ab20c743e4d67e234b10e1edda6bbb953a04db812d188d87cd",
+    "bytes": 41563,
+    "ref": "refs/tags/qualification/ecology-seed-sweep-source",
+    "prerequisite_commit": "fd509bfdd3e1a84e9cf097635d3f25a98a345759",
+    "git_bundle_verify_passed": true,
+    "recorded_source_files_checked": 32,
+    "all_recorded_source_fingerprints_match": true
+  }
 }

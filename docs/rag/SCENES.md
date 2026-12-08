@@ -14,7 +14,7 @@ The accepted population rule remains:
 maximum product population = 15 logical cells per non-empty MaterialId
 ```
 
-Autonomous replenishment, touch interventions, biological growth and advanced phase/reaction products respect this ceiling. Existing reaction and scene regression tests remain, with additional material/ecology long-run tests and integrated catalogue tests.
+Autonomous replenishment, touch interventions, biological growth and all phase/reaction products respect this ceiling. Existing reaction and scene regression tests remain, with additional material/ecology long-run tests and integrated catalogue tests.
 
 This is a **logical population and composition rule**, not a count of illuminated physical LEDs. Coverage projection, subpixel markers and temporal persistence can distribute a small feature across neighbouring LEDs. The logical cap still prevents a material from becoming a broad pre-filled slab. Agents occupy separately bounded slots: three legacy mite slots, or eight microorganism slots in the new ecology module.
 
@@ -54,6 +54,8 @@ The four original product scenes keep their accepted initialization, transport, 
 **Lava + Water** begins with roughly seven lava cells and twelve water cells. Cap-aware vents and slower rivulets sustain encounters. Shared transport, heat and reactions create crust/steam; strong motion may perform bounded mass-preserving crust remixing. Broad combo contact inserts one bounded lava/water pair.
 
 **Sodium-like + Water** begins with roughly four sodium-like cells and twelve water cells. Sparse drops/rivulets sustain the shared reaction. Combo contact inserts a bounded reactive pair. Its name describes visual simulation content and supplies no real reactive-metal procedure.
+
+Lava and Sodium can mature into capped reaction-product populations. In the hour-equivalent qualification runs they had no further chemistry during the final quarter, while fluid transport continued. Their retained physics does not recycle every accumulated product; reset restores the early reactive phase. The newer Hydrothermal and phase-change worlds provide continuing thermal cycles.
 
 **Oil + Fire** begins with roughly ten fuel cells and eight water cells. A short fuel column provides a genuine shared-propagation opportunity without restoring a wide fuel layer. Fire consumes fuel, expires to smoke and leaves a quiet interval before later refill/re-ignition. Combo ignites one existing oil cell.
 

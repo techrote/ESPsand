@@ -28,7 +28,7 @@ Model owns PCG32, tick, work budgets and future-affecting scene state. New ecolo
 
 The 15-logical-cell-per-material cap is a composition policy, not a literal LED count: projection and fractional markers can illuminate neighboring LEDs. Array bounds provide containment. Authored obstacles such as Density Tumbler's open vial are permitted; no outer containment ring is introduced. Tests preserve zero Wall mass for the four accepted worlds and verify that all 28 physical perimeter LEDs remain available to content.
 
-Product runtime budgets 12 events and 12 reactions per tick. Loops scan fixed fields/neighborhoods/tables or bounded organism arrays. New non-power-of-two artistic random choices use one multiply-high draw. The legacy PRNG sequence stays unchanged. Model/dynamics/ecology/presentation hot paths need no heap allocation or recursion. Host JSON/HTTP/Wasm-session allocations are outside firmware behavior.
+Product runtime budgets 12 events and 12 reactions per tick. Loops scan fixed fields/neighborhoods/tables or bounded organism arrays. New per-tick non-power-of-two artistic random choices use one multiply-high draw. The legacy PRNG sequence stays unchanged. Model/dynamics/ecology/presentation hot paths need no heap allocation or recursion. Host JSON/HTTP/Wasm-session allocations are outside firmware behavior.
 
 ## Scene policy and shared dynamics
 

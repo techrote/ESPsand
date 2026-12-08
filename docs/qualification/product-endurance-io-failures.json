@@ -1,0 +1,17 @@
+{
+  "csv_flush_failure": {
+    "expected_exit": 2,
+    "actual_exit": 2,
+    "stderr": "Product endurance failed: basic_ios::clear: iostream error"
+  },
+  "summary_flush_failure": {
+    "expected_exit": 2,
+    "actual_exit": 2,
+    "stderr": "Product endurance failed: basic_ios::clear: iostream error"
+  },
+  "provenance_write_failure": {
+    "raised": true,
+    "error_type": "NotADirectoryError"
+  },
+  "all_expected_failures_detected": true
+}

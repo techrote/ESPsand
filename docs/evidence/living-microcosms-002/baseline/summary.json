@@ -1,0 +1,215 @@
+{
+  "scope": "Initial accepted-main baseline and executable native preview; exploratory timings are not paired performance comparisons with the final campaign. The original valid field checked the then-current invariant and did not detect all later-discovered product-population overflow.",
+  "source_commit": "fd509bfdd3e1a84e9cf097635d3f25a98a345759",
+  "preview_local_commit": "eea448f",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "native_tests": {
+    "passed": 98,
+    "total": 98
+  },
+  "firmware": {
+    "esp32s3": {
+      "ram": 34824,
+      "ram_total": 327680,
+      "flash": 458717,
+      "flash_total": 1310720
+    },
+    "esp32s3_bringup": {
+      "ram": 31132,
+      "ram_total": 327680,
+      "flash": 408413,
+      "flash_total": 1310720
+    }
+  },
+  "catalogue": {
+    "scenes": [
+      {
+        "id": 2,
+        "name": "lava_water"
+      },
+      {
+        "id": 3,
+        "name": "sodium_water"
+      },
+      {
+        "id": 4,
+        "name": "oil_fire"
+      },
+      {
+        "id": 5,
+        "name": "moss_garden"
+      }
+    ],
+    "materials": [
+      {
+        "id": 0,
+        "name": "empty"
+      },
+      {
+        "id": 1,
+        "name": "wall"
+      },
+      {
+        "id": 2,
+        "name": "crust"
+      },
+      {
+        "id": 3,
+        "name": "water"
+      },
+      {
+        "id": 4,
+        "name": "oil"
+      },
+      {
+        "id": 5,
+        "name": "lava"
+      },
+      {
+        "id": 6,
+        "name": "steam"
+      },
+      {
+        "id": 7,
+        "name": "smoke"
+      },
+      {
+        "id": 8,
+        "name": "fire"
+      },
+      {
+        "id": 9,
+        "name": "sodium_like"
+      },
+      {
+        "id": 10,
+        "name": "tracer"
+      },
+      {
+        "id": 11,
+        "name": "moss"
+      }
+    ],
+    "world_width": 16,
+    "world_height": 16,
+    "model_bytes": 2200,
+    "cell_bytes": 8,
+    "preview_bytes": 2880,
+    "core_fingerprint": "0433e04349e5d7a6d7b102355bf1de6e589fe9e444aa5d0cc0fda73a9975c04e",
+    "timing_domain": "host CPU; not ESP32 device timing"
+  },
+  "scenes": [
+    {
+      "scene": "lava_water",
+      "seed": "3842011143",
+      "ticks": 10000,
+      "hash": "bf4b3dce695731bc",
+      "reported_invariants": true,
+      "timing_and_output": {
+        "occupied": 45,
+        "mass": 9060,
+        "events": 0,
+        "event_limit": 12,
+        "events_dropped": 0,
+        "reactions": 0,
+        "reaction_limit": 12,
+        "moves": 4,
+        "step_us": 10.724,
+        "mean_step_us": 13.569,
+        "max_step_us": 1699.04,
+        "render_us": 3.378,
+        "frame_load": 2123,
+        "frame_load_limit": 4096,
+        "applied_brightness": 255,
+        "limited": false
+      }
+    },
+    {
+      "scene": "sodium_water",
+      "seed": "3842011143",
+      "ticks": 10000,
+      "hash": "3eb85cedd46a0e92",
+      "reported_invariants": true,
+      "timing_and_output": {
+        "occupied": 24,
+        "mass": 4142,
+        "events": 0,
+        "event_limit": 12,
+        "events_dropped": 0,
+        "reactions": 0,
+        "reaction_limit": 12,
+        "moves": 8,
+        "step_us": 15.244,
+        "mean_step_us": 20.6652,
+        "max_step_us": 19284.6,
+        "render_us": 3.94,
+        "frame_load": 3063,
+        "frame_load_limit": 4096,
+        "applied_brightness": 255,
+        "limited": false
+      }
+    },
+    {
+      "scene": "oil_fire",
+      "seed": "3842011143",
+      "ticks": 10000,
+      "hash": "92aed373a7611c90",
+      "reported_invariants": true,
+      "timing_and_output": {
+        "occupied": 44,
+        "mass": 7678,
+        "events": 0,
+        "event_limit": 12,
+        "events_dropped": 0,
+        "reactions": 0,
+        "reaction_limit": 12,
+        "moves": 7,
+        "step_us": 10.901,
+        "mean_step_us": 19.7494,
+        "max_step_us": 6348.05,
+        "render_us": 3.259,
+        "frame_load": 1616,
+        "frame_load_limit": 4096,
+        "applied_brightness": 255,
+        "limited": false
+      }
+    },
+    {
+      "scene": "moss_garden",
+      "seed": "3842011143",
+      "ticks": 10000,
+      "hash": "16dab23b5a188733",
+      "reported_invariants": true,
+      "timing_and_output": {
+        "occupied": 30,
+        "mass": 5444,
+        "events": 0,
+        "event_limit": 12,
+        "events_dropped": 0,
+        "reactions": 0,
+        "reaction_limit": 12,
+        "moves": 1,
+        "step_us": 14.042,
+        "mean_step_us": 25.5143,
+        "max_step_us": 43815.8,
+        "render_us": 5.574,
+        "frame_load": 2085,
+        "frame_load_limit": 4096,
+        "applied_brightness": 255,
+        "limited": false
+      }
+    }
+  ],
+  "raw_preview_sha256": "1c96bdda3efe62c381deef6834b14a3388e28925f56c6eeb9a1829578a39360c",
+  "files": {
+    "baseline-native.log": {
+      "sha256": "dcef696de3c5f0a2438eb1f190d545645f9fbe3e76b3b7392169a6274c3ca8ed",
+      "bytes": 13276
+    },
+    "baseline-firmware.log": {
+      "sha256": "787fccf6420a23a3036e13319395edd9016f04e0f587f587fa38e06ced5f66b4",
+      "bytes": 19879
+    }
+  },
+  "preview_commit": "eea448f16739833fc9935ad01dedf3bcb61ca802"
+}
