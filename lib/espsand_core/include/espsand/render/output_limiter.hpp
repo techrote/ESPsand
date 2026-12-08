@@ -26,9 +26,23 @@ struct OutputDecision {
   std::uint8_t applied_brightness = 0;
   std::uint32_t frame_channel_sum = 0;
   std::uint32_t estimated_frame_load = 0;
+  std::uint32_t emitted_frame_load = 0;
   bool ceiling_limited = false;
   bool load_limited = false;
 };
+
+// Exact code-domain transform used by the pinned Adafruit NeoPixel 1.15.5 RGB driver after
+// setBrightness(). 255 is its unscaled sentinel; lower settings store brightness+1 and use >>8.
+constexpr std::uint8_t output_channel(std::uint8_t channel, std::uint8_t brightness) noexcept {
+  return brightness == 255U
+             ? channel
+             : static_cast<std::uint8_t>((static_cast<std::uint16_t>(channel) *
+                                          (static_cast<std::uint16_t>(brightness) + 1U)) >>
+                                         8U);
+}
+
+io::Frame8x8 apply_output_brightness(const io::Frame8x8& frame,
+                                    std::uint8_t brightness) noexcept;
 
 class OutputLimiter {
 public:

@@ -35,6 +35,16 @@ constexpr std::array<MaterialStyle, sim::kMaterialCount> kStyles{{
     {{1900, 1550, 620}, 216},
     {{1350, 2100, 260}, 200},
     {{160, 1450, 180}, 176},
+    {{1650, 900, 220}, 104},   // sand: granular ochre
+    {{60, 1500, 1250}, 80},    // brine: teal, separate from blue water
+    {{1250, 520, 2200}, 136},  // crystal: violet facets
+    {{480, 1250, 1850}, 116},  // ice: pale blue
+    {{1500, 180, 1000}, 128},  // gel: cohesive magenta
+    {{1600, 560, 120}, 128},   // root: ochre
+    {{1250, 1000, 1750}, 144}, // mycelium: pale violet
+    {{80, 1800, 900}, 144},    // algae: green/cyan
+    {{950, 100, 900}, 144},    // biofilm: quiet magenta, real aux activity below
+    {{1550, 1150, 440}, 96},   // wax: unburned cream
 }};
 
 constexpr MaterialStyle kUnknownStyle{{380, 0, 380}, 80};
@@ -76,8 +86,15 @@ LinearRgb shade_cell(const sim::Cell& cell, const MaterialStyle& style) noexcept
     color.b = color.b > concentration ? color.b - concentration : 0U;
   }
 
-  if (cell.material == sim::MaterialId::kMoss) {
+  if (cell.material == sim::MaterialId::kMoss || cell.material == sim::MaterialId::kAlgae) {
     color.g += static_cast<std::uint32_t>(cell.aux) * 3U;
+  }
+
+  if (cell.material == sim::MaterialId::kBiofilm) {
+    // aux is physiological excitation supplied by ecology, never a renderer oscillator.
+    color.r += static_cast<std::uint32_t>(cell.aux) * 3U;
+    color.g += static_cast<std::uint32_t>(cell.aux) * 5U;
+    color.b += static_cast<std::uint32_t>(cell.aux) * 6U;
   }
 
   const std::uint32_t heat =
@@ -136,7 +153,10 @@ std::uint16_t coverage_scale_q8(std::uint8_t occupied_samples) noexcept {
 
 bool structural_material(sim::MaterialId material) noexcept {
   return material == sim::MaterialId::kWater || material == sim::MaterialId::kOil ||
-         material == sim::MaterialId::kLava || material == sim::MaterialId::kMoss;
+         material == sim::MaterialId::kLava || material == sim::MaterialId::kMoss ||
+         material == sim::MaterialId::kBrine || material == sim::MaterialId::kGel ||
+         material == sim::MaterialId::kRoot || material == sim::MaterialId::kMycelium ||
+         material == sim::MaterialId::kAlgae || material == sim::MaterialId::kBiofilm;
 }
 
 sim::MaterialId dominant_material_for_block(const sim::World& world, std::size_t out_x,
@@ -168,7 +188,8 @@ sim::MaterialId dominant_material_for_block(const sim::World& world, std::size_t
   return dominant;
 }
 
-std::uint8_t same_material_neighbors(const sim::World& world, std::size_t out_x,
+std::uint8_t same_material_neighbors(
+    const std::array<sim::MaterialId, io::kMatrixPixels>& dominant, std::size_t out_x,
                                      std::size_t out_y, sim::MaterialId material) noexcept {
   constexpr std::array<std::array<int, 2>, 4> kDirections{{
       {{1, 0}},
@@ -185,8 +206,8 @@ std::uint8_t same_material_neighbors(const sim::World& world, std::size_t out_x,
         neighbor_y >= static_cast<int>(io::kMatrixHeight)) {
       continue;
     }
-    if (dominant_material_for_block(world, static_cast<std::size_t>(neighbor_x),
-                                    static_cast<std::size_t>(neighbor_y)) == material) {
+    if (dominant[static_cast<std::size_t>(neighbor_y) * io::kMatrixWidth +
+                 static_cast<std::size_t>(neighbor_x)] == material) {
       ++count;
     }
   }
@@ -213,7 +234,8 @@ std::uint16_t motion_for_block(const sim::World& world, std::size_t out_x, std::
   return motion;
 }
 
-std::uint16_t structural_scale_q8(const sim::World& world, std::size_t out_x,
+std::uint16_t structural_scale_q8(const sim::World& world,
+    const std::array<sim::MaterialId, io::kMatrixPixels>& dominant, std::size_t out_x,
                                   std::size_t out_y, sim::MaterialId material) noexcept {
   if (!structural_material(material)) {
     return 256U;
@@ -221,7 +243,7 @@ std::uint16_t structural_scale_q8(const sim::World& world, std::size_t out_x,
   constexpr std::array<std::uint16_t, 4> kGrainScale{{238U, 248U, 258U, 268U}};
   const std::size_t phase =
       (out_x * 3U + out_y * 5U + sim::material_index(material) * 7U) % kGrainScale.size();
-  const std::uint8_t same_neighbors = same_material_neighbors(world, out_x, out_y, material);
+  const std::uint8_t same_neighbors = same_material_neighbors(dominant, out_x, out_y, material);
   const std::uint16_t edge_bonus = static_cast<std::uint16_t>((4U - same_neighbors) * 5U);
   const std::uint16_t motion_bonus =
       std::min<std::uint16_t>(18U, motion_for_block(world, out_x, out_y, material) / 3U);
@@ -281,11 +303,101 @@ LinearRgb temperature_color(std::int16_t temperature) noexcept {
   return {heat + 800U, heat / 2U + 120U, heat / 12U};
 }
 
+struct SubpixelAccumulator {
+  LinearRgb sum{};
+  std::uint16_t weighted_mass = 0;
+  std::uint16_t coverage = 0;
+  std::uint8_t maximum_importance = 0;
+  bool emissive = false;
+};
+
+std::uint16_t fractional_coverage(std::uint16_t coverage) noexcept {
+  // Extend the accepted 1/4..4/4 occupancy curve continuously down to zero. A spill from one
+  // subcell cannot acquire the brightness of a full LED merely by being the only contributor.
+  if (coverage <= 256U) {
+    return static_cast<std::uint16_t>((coverage * 136U + 128U) / 256U);
+  }
+  return static_cast<std::uint16_t>(std::min<std::uint32_t>(
+      256U, 136U + ((static_cast<std::uint32_t>(coverage) - 256U) * 40U + 128U) / 256U));
+}
+
+RenderResult render_subpixel(const sim::World& world, const RenderConfig& config) noexcept {
+  RenderResult result{};
+  std::array<SubpixelAccumulator, io::kMatrixPixels> accumulation{};
+  for (std::size_t y = 0; y < sim::kWorldHeight; ++y) {
+    for (std::size_t x = 0; x < sim::kWorldWidth; ++x) {
+      const sim::Cell& cell = world.cells()[y * sim::kWorldWidth + x];
+      bool valid = false;
+      const MaterialStyle& style = style_for(cell.material, valid);
+      if (!valid) {
+        ++result.stats.unknown_material_cells;
+      }
+      if (cell.material == sim::MaterialId::kEmpty || cell.mass == 0U) {
+        continue;
+      }
+      const LinearRgb colour = shade_cell(cell, style);
+      const int base_x = x == 0U ? -1 : static_cast<int>((x - 1U) / 2U);
+      const int base_y = y == 0U ? -1 : static_cast<int>((y - 1U) / 2U);
+      const std::uint16_t fraction_x = x % 2U == 0U ? 192U : 64U;
+      const std::uint16_t fraction_y = y % 2U == 0U ? 192U : 64U;
+      for (int dy = 0; dy < 2; ++dy) {
+        const auto output_y = static_cast<std::size_t>(
+            std::clamp(base_y + dy, 0, static_cast<int>(io::kMatrixHeight) - 1));
+        const std::uint16_t wy = dy == 0 ? 256U - fraction_y : fraction_y;
+        for (int dx = 0; dx < 2; ++dx) {
+          const auto output_x = static_cast<std::size_t>(
+              std::clamp(base_x + dx, 0, static_cast<int>(io::kMatrixWidth) - 1));
+          const std::uint16_t wx = dx == 0 ? 256U - fraction_x : fraction_x;
+          const auto weight = static_cast<std::uint16_t>((wx * wy) / 256U);
+          const auto mass = static_cast<std::uint16_t>((cell.mass * weight + 127U) / 255U);
+          auto& block = accumulation[output_y * io::kMatrixWidth + output_x];
+          block.sum.r += colour.r * mass;
+          block.sum.g += colour.g * mass;
+          block.sum.b += colour.b * mass;
+          block.weighted_mass = static_cast<std::uint16_t>(block.weighted_mass + mass);
+          block.coverage = static_cast<std::uint16_t>(block.coverage + weight);
+          // Only the principal contribution owns an emissive exemption; a faint neighbouring
+          // spill never promotes ordinary substrate into the high code domain.
+          if (weight >= 128U && cell_uses_pseudo_hdr(cell)) {
+            block.emissive = true;
+          }
+          block.maximum_importance = std::max(block.maximum_importance, style.priority);
+        }
+      }
+    }
+  }
+  for (std::size_t i = 0; i < io::kMatrixPixels; ++i) {
+    const auto& block = accumulation[i];
+    if (block.weighted_mass == 0U) {
+      continue;
+    }
+    LinearRgb colour{block.sum.r / block.weighted_mass, block.sum.g / block.weighted_mass,
+                     block.sum.b / block.weighted_mass};
+    scale_color_q8(colour, fractional_coverage(block.coverage));
+    result.frame[i] = apply_display_domain(tone_map(colour, config.exposure_q8), block.emissive);
+    if (block.emissive && reaches_pseudo_hdr(result.frame[i])) {
+      ++result.stats.pseudo_hdr_pixels;
+    }
+  }
+  return result;
+}
+
 } // namespace
 
 RenderResult WorldRenderer::render(const sim::World& world,
                                    const RenderConfig& config) const noexcept {
+  if (config.mode == RenderMode::kBeauty && config.projection == ProjectionMode::kSubpixel) {
+    return render_subpixel(world, config);
+  }
   RenderResult result{};
+  std::array<sim::MaterialId, io::kMatrixPixels> dominant_materials{};
+  if (config.mode == RenderMode::kBeauty) {
+    for (std::size_t y = 0; y < io::kMatrixHeight; ++y) {
+      for (std::size_t x = 0; x < io::kMatrixWidth; ++x) {
+        dominant_materials[y * io::kMatrixWidth + x] = dominant_material_for_block(world, x, y);
+      }
+    }
+  }
 
   for (std::size_t out_y = 0; out_y < io::kMatrixHeight; ++out_y) {
     for (std::size_t out_x = 0; out_x < io::kMatrixWidth; ++out_x) {
@@ -380,8 +492,9 @@ RenderResult WorldRenderer::render(const sim::World& world,
       aggregate.b /= total_mass;
       scale_color_q8(aggregate, coverage_scale_q8(occupied_samples));
 
-      const sim::MaterialId dominant = dominant_material_for_block(world, out_x, out_y);
-      scale_color_q8(aggregate, structural_scale_q8(world, out_x, out_y, dominant));
+      const sim::MaterialId dominant = dominant_materials[output_index];
+      scale_color_q8(aggregate,
+                    structural_scale_q8(world, dominant_materials, out_x, out_y, dominant));
 
       const std::uint8_t weight = accent_weight(accent_importance);
       if (weight != 0U) {
@@ -402,6 +515,25 @@ RenderResult WorldRenderer::render(const sim::World& world,
   }
 
   return result;
+}
+
+io::Rgb WorldRenderer::inspect_cell(const sim::Cell& cell, const RenderConfig& config) const noexcept {
+  bool valid = false;
+  const MaterialStyle& style = style_for(cell.material, valid);
+  if (config.mode == RenderMode::kTemperature) {
+    return tone_map(temperature_color(cell.temperature), config.exposure_q8);
+  }
+  if (config.mode == RenderMode::kMass) {
+    return tone_map({cell.mass * 3U, cell.mass * 5U, cell.mass * 6U}, config.exposure_q8);
+  }
+  if (cell.material == sim::MaterialId::kEmpty || cell.mass == 0U) {
+    return {};
+  }
+  if (config.mode == RenderMode::kMaterialId) {
+    return tone_map(style.base, config.exposure_q8);
+  }
+  return apply_display_domain(tone_map(shade_cell(cell, style), config.exposure_q8),
+                              cell_uses_pseudo_hdr(cell));
 }
 
 } // namespace espsand::render

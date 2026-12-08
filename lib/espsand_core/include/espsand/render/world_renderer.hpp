@@ -22,9 +22,15 @@ enum class RenderMode : std::uint8_t {
   kMass,
 };
 
+enum class ProjectionMode : std::uint8_t {
+  kCoverage = 0,
+  kSubpixel,
+};
+
 struct RenderConfig {
   RenderMode mode = RenderMode::kBeauty;
   std::uint16_t exposure_q8 = 256;
+  ProjectionMode projection = ProjectionMode::kCoverage;
 };
 
 struct RenderStats {
@@ -41,6 +47,10 @@ struct RenderResult {
 class WorldRenderer {
 public:
   RenderResult render(const sim::World& world, const RenderConfig& config = {}) const noexcept;
+
+  // Same material palette and display-domain mapping as the world projection, for exact host
+  // inspection. One cell has full coverage in this view; this is not a separate simulation.
+  io::Rgb inspect_cell(const sim::Cell& cell, const RenderConfig& config = {}) const noexcept;
 };
 
 } // namespace espsand::render
