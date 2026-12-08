@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +17,7 @@ def run(label: str, command: list[str]) -> None:
 
 
 def main() -> int:
+    os.environ.setdefault("PLATFORMIO_SETTING_ENABLE_TELEMETRY", "no")
     python = sys.executable
     run("format", [python, "tools/format.py", "--check"])
     run("host tests", [python, "-m", "platformio", "test", "-e", "native"])

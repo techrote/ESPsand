@@ -11,35 +11,7 @@
 namespace espsand::app {
 namespace {
 
-constexpr std::uint64_t kImuPeriodUs = 5000;
-constexpr std::uint64_t kSimulationPeriodUs = 16667;
-constexpr std::uint64_t kRenderPeriodUs = 16667;
-constexpr std::uint64_t kTelemetryPeriodUs = 1000000;
 constexpr std::uint64_t kDefaultSceneSeed = 0xE5007007ULL;
-constexpr std::uint8_t kProductOutputBrightness = 255;
-
-struct SceneRenderSettings {
-  std::uint16_t exposure_q8 = 320;
-  std::uint8_t brightness = kProductOutputBrightness;
-  std::uint8_t persistence_q8 = 56;
-};
-
-SceneRenderSettings render_settings(sim::SceneId scene) noexcept {
-  switch (scene) {
-  case sim::SceneId::kSodiumWater:
-    return {340, kProductOutputBrightness, 48};
-  case sim::SceneId::kOilFire:
-    return {300, kProductOutputBrightness, 64};
-  case sim::SceneId::kMossGarden:
-    return {300, kProductOutputBrightness, 96};
-  case sim::SceneId::kLavaWater:
-  case sim::SceneId::kDeterminismFixture:
-  case sim::SceneId::kDynamicsFixture:
-    return {320, kProductOutputBrightness, 56};
-  }
-  return {320, kProductOutputBrightness, 56};
-}
-
 std::uint32_t material_mass(const sim::MaterialTotals& totals, sim::MaterialId material) noexcept {
   return totals.mass[sim::material_index(material)];
 }
@@ -49,43 +21,6 @@ float rate_hz(std::uint32_t count, std::uint64_t window_us) noexcept {
     return 0.0F;
   }
   return static_cast<float>(count) * 1000000.0F / static_cast<float>(window_us);
-}
-
-bool is_reaction_highlight_material(sim::MaterialId material) noexcept {
-  return material == sim::MaterialId::kSteam || material == sim::MaterialId::kFire;
-}
-
-void highlight_hot_reaction(io::Frame8x8& frame, const sim::World& world,
-                            std::uint16_t reactions_applied) noexcept {
-  if (reactions_applied == 0U) {
-    return;
-  }
-
-  const sim::Cell* hottest = nullptr;
-  std::size_t hottest_index = 0;
-  for (std::size_t index = 0; index < sim::kWorldCapacity; ++index) {
-    const sim::Cell* cell = world.try_cell_index(index);
-    if (cell == nullptr || !is_reaction_highlight_material(cell->material) || cell->mass == 0U) {
-      continue;
-    }
-    if (hottest == nullptr || cell->temperature > hottest->temperature) {
-      hottest = cell;
-      hottest_index = index;
-    }
-  }
-
-  if (hottest == nullptr) {
-    return;
-  }
-
-  const std::size_t logical_x = hottest_index % sim::kWorldWidth;
-  const std::size_t logical_y = hottest_index / sim::kWorldWidth;
-  const std::size_t output_x = logical_x / 2U;
-  const std::size_t output_y = logical_y / 2U;
-  io::Rgb& pixel = frame[output_y * io::kMatrixWidth + output_x];
-  pixel.r = std::max<std::uint8_t>(pixel.r, 240U);
-  pixel.g = std::max<std::uint8_t>(pixel.g, 220U);
-  pixel.b = std::max<std::uint8_t>(pixel.b, 180U);
 }
 
 } // namespace
@@ -100,15 +35,15 @@ void SceneRuntime::begin() {
   configure_scene(sim::SceneId::kLavaWater, kDefaultSceneSeed);
 
   const std::uint64_t now_us = clock_.now_us();
-  next_imu_us_ = now_us;
-  next_sim_us_ = now_us;
-  next_render_us_ = now_us;
-  next_telemetry_us_ = now_us + kTelemetryPeriodUs;
+  imu_deadline_.reset(now_us);
+  sim_deadline_.reset(now_us);
+  render_deadline_.reset(now_us);
+  telemetry_deadline_.reset(now_us, false);
   telemetry_window_start_us_ = now_us;
 
   const auto imu_status = imu_.status();
   const auto touch_status = touch_.status();
-  const SceneRenderSettings settings = render_settings(model_.scene());
+  const auto settings = render::product_presentation(model_.scene());
   char line[320];
   std::snprintf(
       line, sizeof(line),
@@ -133,69 +68,43 @@ void SceneRuntime::tick() {
     handle_button(event);
   }
 
-  if (now_us >= next_imu_us_) {
-    next_imu_us_ = now_us + kImuPeriodUs;
+  if (imu_deadline_.poll(now_us).due) {
     io::ImuSample sample;
     if (imu_.poll(sample)) {
       latest_imu_ = sample;
       motion_.update(sample, board::kProvisionalMatrixTransform);
+      input_delivery_.submit_motion(motion_.snapshot(), sample.timestamp_us);
       ++imu_samples_window_;
+    } else {
+      sample.valid = false;
+      sample.timestamp_us = now_us;
+      motion_.update(sample, board::kProvisionalMatrixTransform);
+      // A failed sample must not refresh the accumulator's last-valid timestamp.
     }
   }
 
   io::TouchFrame touch_frame;
   if (touch_.poll(now_us, touch_frame)) {
     latest_touch_ = touch_frame;
+    input_delivery_.submit_touch(touch_frame);
   }
 
-  if (now_us >= next_sim_us_) {
-    next_sim_us_ = now_us + kSimulationPeriodUs;
+  const auto simulation_due = sim_deadline_.poll(now_us);
+  if (simulation_due.due) {
+    skipped_sim_ticks_ += simulation_due.skipped;
     run_simulation_tick(now_us);
   }
 
-  if (now_us >= next_render_us_) {
-    next_render_us_ = now_us + kRenderPeriodUs;
+  if (render_deadline_.poll(now_us).due) {
     render_scene();
   }
 
-  if (now_us >= next_telemetry_us_) {
+  if (telemetry_deadline_.poll(now_us).due) {
     emit_telemetry(now_us);
-    next_telemetry_us_ = now_us + kTelemetryPeriodUs;
   }
 
   const std::uint64_t loop_elapsed_us = clock_.now_us() - loop_start_us;
   max_loop_us_ = std::max(max_loop_us_, loop_elapsed_us);
-}
-
-sim::InputFrame SceneRuntime::compose_input() const noexcept {
-  sim::InputFrame frame{};
-  const input::MotionSnapshot motion = motion_.snapshot();
-
-  if (motion.ready) {
-    frame.gravity = motion.gravity;
-    frame.gravity_magnitude = motion.gravity_magnitude;
-    frame.gravity_confidence = motion.gravity_confidence;
-    frame.shake_energy = motion.shake_energy;
-    frame.motion_energy = motion.motion_energy;
-    frame.tap_impulse = motion.tap_impulse;
-    frame.spin_rate = motion.spin_rate;
-  } else {
-    frame.gravity = {0.0F, 1.0F};
-    frame.gravity_magnitude = 1.0F;
-    frame.gravity_confidence = 0.5F;
-  }
-
-  if (latest_touch_.available) {
-    frame.cap_combo = latest_touch_.cap_combo;
-    frame.cap_combo_event = latest_touch_.event_combo;
-    frame.slider_active = latest_touch_.slider_active;
-    frame.slider_position = latest_touch_.slider_position;
-    frame.slider_strength = latest_touch_.slider_strength;
-    frame.noise_impulse = latest_touch_.noise_impulse;
-    frame.noise_event = latest_touch_.noise_event;
-  }
-
-  return frame;
 }
 
 void SceneRuntime::configure_scene(sim::SceneId scene, std::uint64_t seed) {
@@ -206,12 +115,12 @@ void SceneRuntime::configure_scene(sim::SceneId scene, std::uint64_t seed) {
   config.reaction_budget = 12;
   model_.init(config);
   latest_render_stats_ = {};
-  previous_frame_ = {};
-  has_previous_frame_ = false;
+  presentation_.reset();
+  input_delivery_.reset();
 }
 
 void SceneRuntime::run_simulation_tick(std::uint64_t now_us) {
-  latest_input_ = compose_input();
+  latest_input_ = input_delivery_.consume(now_us);
   const std::uint64_t start_us = clock_.now_us();
   model_.step(latest_input_);
   const std::uint64_t elapsed_us = clock_.now_us() - start_us;
@@ -222,25 +131,12 @@ void SceneRuntime::run_simulation_tick(std::uint64_t now_us) {
 }
 
 void SceneRuntime::render_scene() {
-  const SceneRenderSettings settings = render_settings(model_.scene());
-  render::RenderConfig config{};
-  config.mode = render::RenderMode::kBeauty;
-  config.exposure_q8 = settings.exposure_q8;
-
-  render::RenderResult result = renderer_.render(model_.world(), config);
-  if (has_previous_frame_) {
-    render::blend_with_previous(result.frame, previous_frame_, settings.persistence_q8);
-  }
-  previous_frame_ = result.frame;
-  has_previous_frame_ = true;
-
-  highlight_hot_reaction(result.frame, model_.world(), model_.dynamics_stats().reactions_applied);
-  if (model_.scene() == sim::SceneId::kMossGarden) {
-    render::apply_mite_overlay(result.frame, model_.moss_garden_state());
-  }
-
-  latest_render_stats_ = result.stats;
-  matrix_.present(result.frame, settings.brightness);
+  const auto config = render::product_presentation(model_.scene());
+  const auto result =
+      presentation_.render(model_.world(), model_.tick(), config, render::product_overlays(model_));
+  latest_render_stats_ = result.render_stats;
+  // Submit unscaled codes. MatrixOutput remains the sole physical limiter/driver gateway.
+  matrix_.present(result.frame, config.brightness);
   ++rendered_frames_window_;
 }
 
@@ -248,8 +144,8 @@ void SceneRuntime::handle_button(io::ButtonEvent event) {
   char line[192];
   if (event == io::ButtonEvent::kShortPress) {
     model_.reset();
-    previous_frame_ = {};
-    has_previous_frame_ = false;
+    presentation_.reset();
+    input_delivery_.reset();
     const char* name = sim::scene_name(model_.scene());
     const auto seed = static_cast<unsigned long long>(model_.seed());
     std::snprintf(line, sizeof(line), "input.button event=short action=reset scene=%s seed=%llu",
@@ -270,8 +166,8 @@ void SceneRuntime::handle_button(io::ButtonEvent event) {
   latest_touch_ = {};
   motion_.consume_transients();
   const std::uint64_t now_us = clock_.now_us();
-  next_sim_us_ = now_us;
-  next_render_us_ = now_us;
+  sim_deadline_.reset(now_us);
+  render_deadline_.reset(now_us);
 }
 
 void SceneRuntime::emit_telemetry(std::uint64_t now_us) {
@@ -289,7 +185,8 @@ void SceneRuntime::emit_telemetry(std::uint64_t now_us) {
   std::snprintf(
       line, sizeof(line),
       "runtime scene=%s seed=%llu tick=%llu hash=%016llX imu_hz=%.1f sim_hz=%.1f "
-      "render_hz=%.1f max_sim_us=%llu max_loop_us=%llu g=(%+.2f,%+.2f) shake=%.2f tap=%.2f",
+      "render_hz=%.1f max_sim_us=%llu max_loop_us=%llu g=(%+.2f,%+.2f) shake=%.2f tap=%.2f "
+      "skipped=%llu imu_stale=%u touch_stale=%u emitted_load=%lu",
       sim::scene_name(model_.scene()), static_cast<unsigned long long>(model_.seed()),
       static_cast<unsigned long long>(model_.tick()),
       static_cast<unsigned long long>(model_.state_hash()), static_cast<double>(imu_rate_hz),
@@ -297,7 +194,10 @@ void SceneRuntime::emit_telemetry(std::uint64_t now_us) {
       static_cast<unsigned long long>(max_sim_tick_us_),
       static_cast<unsigned long long>(max_loop_us_), static_cast<double>(latest_input_.gravity.x),
       static_cast<double>(latest_input_.gravity.y), static_cast<double>(latest_input_.shake_energy),
-      static_cast<double>(latest_input_.tap_impulse));
+      static_cast<double>(latest_input_.tap_impulse),
+      static_cast<unsigned long long>(skipped_sim_ticks_),
+      input_delivery_.stats().motion_stale ? 1U : 0U, input_delivery_.stats().touch_stale ? 1U : 0U,
+      static_cast<unsigned long>(output.emitted_frame_load));
   diagnostics_.write_line(line);
   emit_scene_telemetry(totals, work, dynamics, output);
 
@@ -307,6 +207,7 @@ void SceneRuntime::emit_telemetry(std::uint64_t now_us) {
   rendered_frames_window_ = 0;
   max_loop_us_ = 0;
   max_sim_tick_us_ = 0;
+  skipped_sim_ticks_ = 0;
 }
 
 void SceneRuntime::emit_scene_telemetry(const sim::MaterialTotals& totals,
@@ -401,6 +302,34 @@ void SceneRuntime::emit_scene_telemetry(const sim::MaterialTotals& totals,
   case sim::SceneId::kDynamicsFixture:
     std::snprintf(line, sizeof(line), "scene.%s unexpected_product_runtime=1",
                   sim::scene_name(model_.scene()));
+    break;
+  default:
+    if (sim::is_ecology_scene(model_.scene())) {
+      const auto& state = model_.ecology_state();
+      const auto stats = model_.ecology_stats();
+      std::snprintf(line, sizeof(line),
+                    "scene.%s population=%u agents=%u carbon=%u minerals=%u grow=%u fed=%u "
+                    "deaths=%u births=%u dormant=%u awaken=%u move=%u exchange=%u pulses=%u "
+                    "damage=%u events=%u/%u load=%lu",
+                    sim::scene_name(model_.scene()), totals.occupied_cells, state.active_organisms,
+                    state.carbon_reserve, state.mineral_reserve, stats.grown, stats.fed,
+                    stats.deaths, stats.births, stats.dormant, stats.awakened, stats.moved,
+                    stats.exchanged, stats.pulses, stats.damage, work.events.used,
+                    work.events.limit, static_cast<unsigned long>(output.emitted_frame_load));
+    } else {
+      const auto stats = model_.material_scene_stats();
+      const auto state = model_.material_scene_state();
+      std::snprintf(line, sizeof(line),
+                    "scene.%s population=%u reserve=%u thermal=%u inject=%u in_mass=%u out_mass=%u "
+                    "heat=%u touch=%u phases=%u crystals=%u dissolve=%u gas_escape=%u "
+                    "events=%u/%u reactions=%u/%u load=%lu",
+                    sim::scene_name(model_.scene()), totals.occupied_cells, state.source_reserve,
+                    state.thermal_charge, stats.injections, stats.injected_mass, stats.drained_mass,
+                    stats.thermal_drives, stats.touch_actions, dynamics.phase_changes,
+                    dynamics.crystals_grown, dynamics.crystals_dissolved, dynamics.gas_cells_escaped,
+                    work.events.used, work.events.limit, work.reactions.used, work.reactions.limit,
+                    static_cast<unsigned long>(output.emitted_frame_load));
+    }
     break;
   }
   // clang-format on

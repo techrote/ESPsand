@@ -51,8 +51,8 @@ InputFrame replay_frame(std::uint32_t tick) {
 void test_material_registry_is_stable_and_centralized() {
   using namespace espsand::sim;
 
-  TEST_ASSERT_EQUAL_UINT32(1U, kMaterialRegistryVersion);
-  TEST_ASSERT_EQUAL_UINT32(12U, kMaterialCount);
+  TEST_ASSERT_EQUAL_UINT32(2U, kMaterialRegistryVersion);
+  TEST_ASSERT_EQUAL_UINT32(22U, kMaterialCount);
 
   for (std::size_t index = 0; index < kMaterialCount; ++index) {
     const auto id = static_cast<MaterialId>(index);
