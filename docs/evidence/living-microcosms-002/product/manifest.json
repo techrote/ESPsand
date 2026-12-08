@@ -1,0 +1,202 @@
+{
+  "core_fingerprint": "d7a5261b411b0f1559d5e6323ef4248c177094cc84dc56474613043334e53cd4",
+  "qualified_core_local_commit": "bc90f9021020dbf4e813ec6723a89080aa4733c5",
+  "qualified_core_remote_commit": "eebe1bc9a443e182c1bfdf634b48677aacd414d8",
+  "ci_run": "https://github.com/techrote/ESPsand/actions/runs/48137167036",
+  "captures": {
+    "rest": {
+      "seed": "3842011143",
+      "input_pattern": "rest",
+      "ticks": [
+        0,
+        60,
+        180,
+        600,
+        1800
+      ],
+      "scene_count": 20,
+      "animation_frame_stride": 10,
+      "max_sampled_load": 4055,
+      "max_sampled_nonempty_material_population": 15
+    },
+    "handling": {
+      "seed": "3842011143",
+      "input_pattern": "handling",
+      "ticks": [
+        0,
+        60,
+        180,
+        600,
+        1800
+      ],
+      "scene_count": 20,
+      "animation_frame_stride": 10,
+      "max_sampled_load": 4067,
+      "max_sampled_nonempty_material_population": 15
+    },
+    "mature-rest": {
+      "seed": "3842011143",
+      "input_pattern": "rest",
+      "ticks": [
+        0,
+        3600,
+        216000
+      ],
+      "scene_count": 20,
+      "animation_frame_stride": 10,
+      "max_sampled_load": 4094,
+      "max_sampled_nonempty_material_population": 15
+    },
+    "ember": {
+      "seed": "7",
+      "input_pattern": "rest",
+      "ticks": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30
+      ],
+      "scene_count": 1,
+      "animation_frame_stride": 3,
+      "max_sampled_load": 3435,
+      "max_sampled_nonempty_material_population": 12
+    },
+    "reef": {
+      "seed": "7",
+      "input_pattern": "rest",
+      "ticks": [
+        0,
+        6,
+        12,
+        24,
+        48,
+        96
+      ],
+      "scene_count": 1,
+      "animation_frame_stride": 3,
+      "max_sampled_load": 1969,
+      "max_sampled_nonempty_material_population": 15
+    }
+  },
+  "interpretation": "These PNGs and JSON arrays are actual software output codes, not physical LED photographs or calibrated luminance. Capture maxima are sampled; full-product endurance provides every-tick gates. Browser glow is a UI aid. The standalone visual delivery includes42 sampled GIFs for rest, handling and two short event captures. Mature-rest has stills/strips and RGB snapshots. CI capture artifacts contain handling sequences.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2617,
+      "sha256": "c5e2352a05c08404a511ae5b066d1f3e340f007462493619d8b34e2c5ca0bb12"
+    },
+    {
+      "path": "anthology-handling.png",
+      "bytes": 81727,
+      "sha256": "8733d1fb81f6c054b9b68061151750ffaeb057bc406d2315df5a5a2ed71bb90e"
+    },
+    {
+      "path": "anthology-mature-rest.png",
+      "bytes": 78899,
+      "sha256": "fcc577980017bfd1dc8def0813889603a841186ca2bf5234c95e70be30f74284"
+    },
+    {
+      "path": "anthology-rest.png",
+      "bytes": 78442,
+      "sha256": "fa5ff48c666e0e830c9dbac1ff6fa4d9f4e739a57fd9b6ee53146b8e4d705e6d"
+    },
+    {
+      "path": "ci-eebe1bc9/browser-native.json",
+      "bytes": 1011,
+      "sha256": "1cb160d6105575ed5c241f636e5b474dab7db7501f48ce29fb9d678e8589fd97"
+    },
+    {
+      "path": "ci-eebe1bc9/browser-offline.json",
+      "bytes": 1016,
+      "sha256": "ac84648957f75684c50539ebeda48f462ef2dc2037d2b00238722916190c79df"
+    },
+    {
+      "path": "ci-eebe1bc9/firmware-build-receipt.json",
+      "bytes": 2196,
+      "sha256": "f2fcf2745517b97a14052989b4fa603f880d3dcb175d65147ad0a27d2a8daa4c"
+    },
+    {
+      "path": "ci-eebe1bc9/firmware-manifest.json",
+      "bytes": 2155,
+      "sha256": "394bd884ba638e1ac47ca1c4516ed418ce15081d232b9e19a5bbc89091d0fc78"
+    },
+    {
+      "path": "ci-eebe1bc9/host-stack-frames.json",
+      "bytes": 37877,
+      "sha256": "80f52e0da4aaa0f889ca6d175822e1a341a2a74083839170fd441a881f57d300"
+    },
+    {
+      "path": "ci-eebe1bc9/sanitizers.json",
+      "bytes": 40826,
+      "sha256": "9baa9297e7cb4445efc7945569c26243148d75c33a1ea65fdde722c6e89a5b17"
+    },
+    {
+      "path": "ci-eebe1bc9/wasm-build.json",
+      "bytes": 3921,
+      "sha256": "3e0876dd3275af96083926e9d9a775a53c16a632a6e905bf54eaf13f84716c94"
+    },
+    {
+      "path": "ci-eebe1bc9/wasm-parity.json",
+      "bytes": 8638,
+      "sha256": "6d7a379d5ab70cfc3d58551e0ecb4207b3f5f67e22d8218bc20550848543328f"
+    },
+    {
+      "path": "ci-eebe1bc9/xtensa-stack-frames.json",
+      "bytes": 40075,
+      "sha256": "106862a5fbb5030d70a56e5e8f1f8e44ef1d643839b461bc60f6d89b7b967b5b"
+    },
+    {
+      "path": "ember-front.png",
+      "bytes": 12627,
+      "sha256": "08441c9e499ad5633640a84dba6bef45b99c60d96724192c19b3b8967f0b6dae"
+    },
+    {
+      "path": "evaluator-desktop.png",
+      "bytes": 522629,
+      "sha256": "385fed242bcad79197ac0c11d0fd0dcdc962081f248af209f28fa9319380a336"
+    },
+    {
+      "path": "evaluator-mobile.png",
+      "bytes": 432294,
+      "sha256": "2507064e93265b33b679580613e4d57b276d63a9e0fd237c9657bebdd4dab422"
+    },
+    {
+      "path": "material-cap-comparison.json",
+      "bytes": 636,
+      "sha256": "505e0276b61a58658693a02e321810b2398fd0331ac132dc409e4668f2232c13"
+    },
+    {
+      "path": "material-visual-review.md",
+      "bytes": 4049,
+      "sha256": "8eeb7108328e92da29adab3a3b418e262bcb51c5e33e8bc0c2bc187ebec908cb"
+    },
+    {
+      "path": "mature-capture-replay.json",
+      "bytes": 2376,
+      "sha256": "3e4388324c1e4ebcc89efe4afc2439654cbfc15d5b1bb1d743f06dabc889e913"
+    },
+    {
+      "path": "native-capture-reports.zip",
+      "bytes": 119176,
+      "sha256": "129022664c1a33ccbb916e2035452095d550e39f30ebb0e3698f9e1633653ec3"
+    },
+    {
+      "path": "reef-front.png",
+      "bytes": 11314,
+      "sha256": "b445cd1544e377fb312ce03c9e0a83b7d25d550641fb99a0d8caae8ab60a58d9"
+    },
+    {
+      "path": "renderer-benchmark.json",
+      "bytes": 1305,
+      "sha256": "7c9244f4078cb956f0d189de30fe677c3d4359d21997d9fac36708d8563cdc09"
+    }
+  ],
+  "capture_tool_sha256": {
+    "tools/capture_preview.py": "33f0bc4782df7e021c7dbdad789f31463126ad6b1912968c82a1ab391f124e6f",
+    "tools/preview.py": "9d33bd58034a9176786ff7789a6b422352e734afc79b8fae2573788337ff1d91",
+    "tools/preview/bridge.cpp": "97c1cd95e3bf44dfe3d514a0ba032c5149371237bf869a06f98cd1007cedcee1"
+  },
+  "trace_note": "Each capture trace is defined by tools/capture_preview.py. Its handling pattern is a visual sequence, distinct from the longer eight-direction product-endurance handling trace. The constant-rest trace agrees, and all20 final216000tick hashes were independently compared."
+}

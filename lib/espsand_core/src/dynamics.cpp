@@ -36,7 +36,8 @@ std::int16_t clamp_temperature(std::int32_t value) noexcept {
   return static_cast<std::int16_t>(std::clamp(value, minimum, maximum));
 }
 
-Direction choose_gravity_direction(const InputFrame& frame, std::uint64_t tick) noexcept {
+Direction choose_gravity_direction(const InputFrame& frame, std::uint64_t tick,
+                                   bool interleave_axes = false) noexcept {
   if (frame.gravity_confidence < 0.20F || frame.gravity_magnitude < 0.05F) {
     return {};
   }
@@ -48,7 +49,10 @@ Direction choose_gravity_direction(const InputFrame& frame, std::uint64_t tick) 
     return {};
   }
 
-  const std::uint32_t phase = static_cast<std::uint32_t>(tick % total);
+  // Legacy scenes keep their accepted trace. New scenes interleave diagonal axes at
+  // subsecond cadence instead of spending up to 255 consecutive ticks on one axis.
+  const std::uint32_t phase =
+      static_cast<std::uint32_t>(interleave_axes ? (tick * 127U) % total : tick % total);
   if (x_weight != 0U && phase < x_weight) {
     return {frame.gravity.x < 0.0F ? -1 : 1, 0, true};
   }
@@ -65,7 +69,7 @@ std::uint8_t disturbance_strength(const InputFrame& frame) noexcept {
 }
 
 bool mobility_allows(std::uint8_t base, std::uint8_t disturbance, std::uint64_t tick,
-                     std::size_t index, std::uint32_t salt) noexcept {
+                     std::size_t index, std::uint32_t salt, bool decorrelate = false) noexcept {
   const std::uint32_t boosted = static_cast<std::uint32_t>(base) + disturbance / 3U;
   const std::uint32_t effective = std::min<std::uint32_t>(255U, boosted);
   if (effective == 0U) {
@@ -75,8 +79,18 @@ bool mobility_allows(std::uint8_t base, std::uint8_t disturbance, std::uint64_t 
     return true;
   }
 
-  const std::uint32_t phase = static_cast<std::uint32_t>(
+  std::uint32_t phase = static_cast<std::uint32_t>(
       (tick * 37U + static_cast<std::uint64_t>(index) * 53U + salt * 97U) & 0xFFU);
+  if (decorrelate) {
+    // Independent deterministic gates matter for viscous liquids: two merely shifted
+    // low-duty phases can have no intersection and accidentally forbid all lateral motion.
+    std::uint32_t mixed = static_cast<std::uint32_t>(tick) * 0x9E3779B9U ^
+                          static_cast<std::uint32_t>(index) * 0x85EBCA6BU ^ salt * 0xC2B2AE35U;
+    mixed ^= mixed >> 16U;
+    mixed *= 0x7FEB352DU;
+    mixed ^= mixed >> 15U;
+    phase = mixed & 0xFFU;
+  }
   return phase < effective;
 }
 
@@ -176,9 +190,41 @@ bool try_move(World& world, std::size_t source_index, int dx, int dy, std::uint8
   return true;
 }
 
-void transport(World& world, const InputFrame& frame, std::uint64_t tick,
-               DynamicsStats& stats) noexcept {
-  const Direction gravity = choose_gravity_direction(frame, tick);
+unsigned like_neighbors(const World& world, int x, int y, MaterialId material) noexcept {
+  constexpr int kOffsets[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+  unsigned count = 0;
+  for (const auto& offset : kOffsets) {
+    const Cell* neighbor = world.try_cell(x + offset[0], y + offset[1]);
+    if (neighbor != nullptr && neighbor->material == material && neighbor->mass != 0U) {
+      ++count;
+    }
+  }
+  return count;
+}
+
+bool cohesion_holds(const World& world, std::size_t index, int dx, int dy,
+                    const MaterialDynamicsInfo& info, std::uint8_t disturbance,
+                    std::uint64_t tick) noexcept {
+  if (info.cohesion == 0U || disturbance >= 192U) {
+    return false;
+  }
+  const int x = static_cast<int>(index % kWorldWidth);
+  const int y = static_cast<int>(index / kWorldWidth);
+  const unsigned before = like_neighbors(world, x, y, info.id);
+  // Ignore the source itself when evaluating the proposed destination's neighborhood.
+  const unsigned after_with_source = like_neighbors(world, x + dx, y + dy, info.id);
+  const unsigned after = after_with_source == 0U ? 0U : after_with_source - 1U;
+  if (before == 0U || after >= before) {
+    return false;
+  }
+  const auto hold = static_cast<std::uint8_t>(
+      info.cohesion > disturbance / 2U ? info.cohesion - disturbance / 2U : 0U);
+  return mobility_allows(hold, 0U, tick, index, 5U, true);
+}
+
+void transport(World& world, const InputFrame& frame, std::uint64_t tick, WorkBudget& event_budget,
+               const DynamicsConfig& config, DynamicsStats& stats) noexcept {
+  const Direction gravity = choose_gravity_direction(frame, tick, config.advanced);
   stats.gravity_dx = static_cast<std::int8_t>(gravity.dx);
   stats.gravity_dy = static_cast<std::int8_t>(gravity.dy);
   stats.disturbance_q8 = disturbance_strength(frame);
@@ -212,19 +258,70 @@ void transport(World& world, const InputFrame& frame, std::uint64_t tick,
       continue;
     }
 
-    if (!mobility_allows(info->gravity_mobility, stats.disturbance_q8, tick, index, 1U)) {
-      continue;
-    }
-
     const int direction_sign = info->transport == TransportKind::kBuoyant ? -1 : 1;
     const int primary_dx = gravity.dx * direction_sign;
     const int primary_dy = gravity.dy * direction_sign;
+
+    // Explicit handling energy can stir a settled layer. At most the fixed event budget
+    // is attempted; transport still claims each source/destination once per tick.
+    if (config.advanced && stats.disturbance_q8 >= 128U &&
+        mobility_allows(static_cast<std::uint8_t>(stats.disturbance_q8 / 2U), 0U, tick, index, 9U,
+                        true) &&
+        event_budget.try_consume()) {
+      const auto direction = static_cast<unsigned>((tick + index * 3U) & 3U);
+      const int kick_dx = direction < 2U ? -primary_dy * (direction == 0U ? 1 : -1) : -primary_dx;
+      const int kick_dy = direction < 2U ? primary_dx * (direction == 0U ? 1 : -1) : -primary_dy;
+      if (try_move(world, index, kick_dx, kick_dy, stats.disturbance_q8, true, claimed, stats)) {
+        ++stats.disturbance_moves;
+        continue;
+      }
+    }
+
+    // Motion is a short-lived memory, not self-sustaining propulsion: successful inertial
+    // moves retain the decayed velocity rather than receiving try_move's fresh impulse.
+    if (config.advanced && info->inertia != 0U) {
+      const std::int8_t vx = cell->motion_x;
+      const std::int8_t vy = cell->motion_y;
+      const bool horizontal = std::abs(static_cast<int>(vx)) >= std::abs(static_cast<int>(vy));
+      const int velocity = horizontal ? vx : vy;
+      const int inertial_dx = horizontal ? (velocity > 0 ? 1 : -1) : 0;
+      const int inertial_dy = horizontal ? 0 : (velocity > 0 ? 1 : -1);
+      if (std::abs(velocity) >= 16 && (inertial_dx != primary_dx || inertial_dy != primary_dy) &&
+          mobility_allows(info->inertia, 0U, tick, index, 7U, true) &&
+          try_move(world, index, inertial_dx, inertial_dy, 0U, false, claimed, stats)) {
+        Cell* moved = world.try_cell(static_cast<int>(index % kWorldWidth) + inertial_dx,
+                                     static_cast<int>(index / kWorldWidth) + inertial_dy);
+        moved->motion_x = vx;
+        moved->motion_y = vy;
+        ++stats.inertia_moves;
+        continue;
+      }
+    }
+
+    if (!mobility_allows(info->gravity_mobility, stats.disturbance_q8, tick, index, 1U,
+                         config.advanced)) {
+      continue;
+    }
     if (try_move(world, index, primary_dx, primary_dy, stats.disturbance_q8, false, claimed,
                  stats)) {
       continue;
     }
 
-    if (!mobility_allows(info->lateral_mobility, stats.disturbance_q8, tick, index, 2U)) {
+    if (config.advanced && cell->material == MaterialId::kFire && stats.disturbance_q8 < 128U) {
+      const Cell* fuel = world.try_cell(static_cast<int>(index % kWorldWidth) + primary_dx,
+                                        static_cast<int>(index / kWorldWidth) + primary_dy);
+      if (fuel != nullptr && fuel->material == MaterialId::kWax) {
+        // A flame touching the solid fuel above it remains attached until conduction
+        // melts that contact. It is still finite fuel with a finite flame lifetime;
+        // handling can detach it. This stylized boundary condition makes a staged
+        // melt/ignition front observable without scripting a scene-specific flame.
+        ++stats.attached_flame_ticks;
+        continue;
+      }
+    }
+
+    if (!mobility_allows(info->lateral_mobility, stats.disturbance_q8, tick, index, 2U,
+                         config.advanced)) {
       continue;
     }
 
@@ -234,15 +331,47 @@ void transport(World& world, const InputFrame& frame, std::uint64_t tick,
         frame.spin_rate > 0.15F || (frame.spin_rate >= -0.15F && ((tick + index) & 1U) == 0U);
     const int first_dx = prefer_clockwise ? clockwise_dx : -clockwise_dx;
     const int first_dy = prefer_clockwise ? clockwise_dy : -clockwise_dy;
-    if (try_move(world, index, first_dx, first_dy, stats.disturbance_q8, true, claimed, stats)) {
+
+    if (config.advanced && info->granular) {
+      // A supported grain needs a downhill diagonal vacancy. It cannot skate sideways
+      // across a flat support like a liquid; rotated gravity rotates the repose rule.
+      if (try_move(world, index, primary_dx + first_dx, primary_dy + first_dy, stats.disturbance_q8,
+                   true, claimed, stats) ||
+          try_move(world, index, primary_dx - first_dx, primary_dy - first_dy, stats.disturbance_q8,
+                   true, claimed, stats)) {
+        ++stats.granular_slips;
+      }
       continue;
     }
-    static_cast<void>(
-        try_move(world, index, -first_dx, -first_dy, stats.disturbance_q8, true, claimed, stats));
+
+    bool held = false;
+    for (int sign : {1, -1}) {
+      const int dx = sign * first_dx;
+      const int dy = sign * first_dy;
+      if (config.advanced &&
+          cohesion_holds(world, index, dx, dy, *info, stats.disturbance_q8, tick)) {
+        held = true;
+        continue;
+      }
+      if (try_move(world, index, dx, dy, stats.disturbance_q8, true, claimed, stats)) {
+        held = false;
+        break;
+      }
+    }
+    if (held) {
+      ++stats.cohesive_holds;
+    }
   }
 }
 
-void update_fire_lifecycle(World& world, DynamicsStats& stats) noexcept {
+using Population = std::array<std::uint16_t, kMaterialCount>;
+
+bool population_limits_enabled(const DynamicsConfig& config) noexcept {
+  return config.advanced || config.enforce_population_limit;
+}
+
+void update_fire_lifecycle(World& world, const DynamicsConfig& config, Population& populations,
+                           DynamicsStats& stats) noexcept {
   for (std::size_t index = 0; index < kWorldCapacity; ++index) {
     Cell* cell = world.try_cell_index(index);
     if (cell == nullptr || cell->material != MaterialId::kFire) {
@@ -257,8 +386,21 @@ void update_fire_lifecycle(World& world, DynamicsStats& stats) noexcept {
 
     --cell->aux;
     if (cell->aux == 0U) {
-      cell->material = MaterialId::kSmoke;
-      cell->temperature = static_cast<std::int16_t>(cell->temperature / 2);
+      if (population_limits_enabled(config) &&
+          populations[material_index(MaterialId::kSmoke)] >= config.material_cell_limit) {
+        // An expired volatile cell escapes when no smoke slot is available. It
+        // must not become an immortal flame or overflow a product population.
+        --populations[material_index(MaterialId::kFire)];
+        *cell = Cell{};
+        ++stats.gas_cells_escaped;
+      } else {
+        cell->material = MaterialId::kSmoke;
+        cell->temperature = static_cast<std::int16_t>(cell->temperature / 2);
+        if (population_limits_enabled(config)) {
+          --populations[material_index(MaterialId::kFire)];
+          ++populations[material_index(MaterialId::kSmoke)];
+        }
+      }
       ++stats.fire_cells_expired;
     }
   }
@@ -317,8 +459,23 @@ void apply_reaction(World& world, std::size_t first_index, std::size_t second_in
   ++stats.reaction_impulses;
 }
 
+bool reaction_fits(const ReactionRule& rule, const Population& populations,
+                   std::uint16_t limit) noexcept {
+  for (MaterialId product : {rule.first_product, rule.second_product}) {
+    int next = populations[material_index(product)];
+    next -= rule.first == product ? 1 : 0;
+    next -= rule.second == product ? 1 : 0;
+    next += rule.first_product == product ? 1 : 0;
+    next += rule.second_product == product ? 1 : 0;
+    if (next > limit) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void react(World& world, WorkBudget& event_budget, WorkBudget& reaction_budget,
-           DynamicsStats& stats) noexcept {
+           const DynamicsConfig& config, Population& populations, DynamicsStats& stats) noexcept {
   std::array<bool, kWorldCapacity> reacted{};
   for (std::size_t y = 0; y < kWorldHeight; ++y) {
     for (std::size_t x = 0; x < kWorldWidth; ++x) {
@@ -354,11 +511,22 @@ void react(World& world, WorkBudget& event_budget, WorkBudget& reaction_budget,
         }
 
         ++stats.reaction_candidates;
+        if (population_limits_enabled(config) &&
+            !reaction_fits(*rule, populations, config.material_cell_limit)) {
+          ++stats.capped_reactions;
+          continue;
+        }
         if (!reaction_budget.try_consume()) {
           continue;
         }
 
         apply_reaction(world, first_index, second_index, *rule, reversed, event_budget, stats);
+        if (population_limits_enabled(config)) {
+          --populations[material_index(rule->first)];
+          --populations[material_index(rule->second)];
+          ++populations[material_index(rule->first_product)];
+          ++populations[material_index(rule->second_product)];
+        }
         reacted[first_index] = true;
         reacted[second_index] = true;
         break;
@@ -367,7 +535,7 @@ void react(World& world, WorkBudget& event_budget, WorkBudget& reaction_budget,
   }
 }
 
-void exchange_heat(World& world, DynamicsStats& stats) noexcept {
+void exchange_heat(World& world, const DynamicsConfig& config, DynamicsStats& stats) noexcept {
   std::array<std::int32_t, kWorldCapacity> deltas{};
 
   for (std::size_t y = 0; y < kWorldHeight; ++y) {
@@ -397,8 +565,16 @@ void exchange_heat(World& world, DynamicsStats& stats) noexcept {
 
         const std::int32_t difference = static_cast<std::int32_t>(second->temperature) -
                                         static_cast<std::int32_t>(first->temperature);
-        const std::uint32_t conductivity =
+        std::uint32_t conductivity =
             std::min(first_info->thermal_conductivity, second_info->thermal_conductivity);
+        if (config.advanced &&
+            ((first->material == MaterialId::kFire && second->material == MaterialId::kWax) ||
+             (second->material == MaterialId::kFire && first->material == MaterialId::kWax))) {
+          // A dimensionless flame/fuel contact coupling represents local radiant
+          // heating as well as conduction. The pair still receives opposite heat
+          // deltas; energy is released only by the separate finite fuel reaction.
+          conductivity = 64U;
+        }
         if (difference == 0 || conductivity == 0U) {
           continue;
         }
@@ -438,17 +614,163 @@ void exchange_heat(World& world, DynamicsStats& stats) noexcept {
   }
 }
 
+bool change_phase(Cell& cell, MaterialId product, std::int16_t temperature, std::uint8_t aux,
+                  const DynamicsConfig& config, Population& populations, WorkBudget& reactions,
+                  DynamicsStats& stats) noexcept {
+  if (populations[material_index(product)] >= config.material_cell_limit) {
+    ++stats.capped_reactions;
+    return false;
+  }
+  if (!reactions.try_consume()) {
+    return false;
+  }
+  --populations[material_index(cell.material)];
+  ++populations[material_index(product)];
+  cell.material = product;
+  cell.temperature = temperature;
+  cell.aux = aux;
+  ++stats.phase_changes;
+  return true;
+}
+
+void update_phases(World& world, const InputFrame& frame, std::uint64_t tick,
+                   const DynamicsConfig& config, Population& populations, WorkBudget& reactions,
+                   DynamicsStats& stats) noexcept {
+  // Fronts consult the phase map at the beginning of this pass, so a newly deposited
+  // crystal cannot nucleate an entire row through iteration-order feedback in one tick.
+  std::array<MaterialId, kWorldCapacity> phases{};
+  for (std::size_t index = 0; index < kWorldCapacity; ++index) {
+    phases[index] = world.cells()[index].material;
+  }
+  const Direction gravity = choose_gravity_direction(frame, tick, true);
+  for (std::size_t index = 0; index < kWorldCapacity; ++index) {
+    Cell* cell = world.try_cell_index(index);
+    if (!is_valid_material(cell->material) || cell->mass == 0U) {
+      continue;
+    }
+    const int x = static_cast<int>(index % kWorldWidth);
+    const int y = static_cast<int>(index / kWorldWidth);
+    bool adjacent_crystal = false;
+    bool adjacent_water = false;
+    constexpr int kOffsets[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    for (const auto& offset : kOffsets) {
+      const int nx = x + offset[0];
+      const int ny = y + offset[1];
+      if (!world.in_bounds(nx, ny)) {
+        continue;
+      }
+      const MaterialId neighbor =
+          phases[static_cast<std::size_t>(ny) * kWorldWidth + static_cast<std::size_t>(nx)];
+      adjacent_crystal = adjacent_crystal || neighbor == MaterialId::kCrystal;
+      adjacent_water = adjacent_water || neighbor == MaterialId::kWater;
+    }
+
+    switch (cell->material) {
+    case MaterialId::kWater:
+      if (cell->temperature >= 320) {
+        static_cast<void>(change_phase(*cell, MaterialId::kSteam,
+                                       static_cast<std::int16_t>(cell->temperature - 160), 0U,
+                                       config, populations, reactions, stats));
+      } else if (cell->temperature <= -120) {
+        static_cast<void>(change_phase(*cell, MaterialId::kIce,
+                                       static_cast<std::int16_t>(cell->temperature + 80), 0U,
+                                       config, populations, reactions, stats));
+      }
+      break;
+    case MaterialId::kIce:
+      if (cell->temperature >= 40) {
+        static_cast<void>(change_phase(*cell, MaterialId::kWater,
+                                       static_cast<std::int16_t>(cell->temperature - 40), 0U,
+                                       config, populations, reactions, stats));
+      }
+      break;
+    case MaterialId::kLava:
+      if (cell->temperature < 160) {
+        static_cast<void>(change_phase(*cell, MaterialId::kCrust, cell->temperature, 0U, config,
+                                       populations, reactions, stats));
+      }
+      break;
+    case MaterialId::kWax:
+      if (cell->temperature >= 180 &&
+          change_phase(*cell, MaterialId::kOil, static_cast<std::int16_t>(cell->temperature - 90),
+                       0U, config, populations, reactions, stats)) {
+        cell->flags = static_cast<std::uint8_t>(cell->flags | kWaxOriginFlag);
+      }
+      break;
+    case MaterialId::kOil:
+      if (cell->temperature >= 400) {
+        static_cast<void>(change_phase(*cell, MaterialId::kFire,
+                                       std::max<std::int16_t>(900, cell->temperature), 22U, config,
+                                       populations, reactions, stats));
+      } else if ((cell->flags & kWaxOriginFlag) != 0U && cell->temperature < 70) {
+        static_cast<void>(change_phase(*cell, MaterialId::kWax,
+                                       static_cast<std::int16_t>(cell->temperature + 30), 0U,
+                                       config, populations, reactions, stats));
+      }
+      break;
+    case MaterialId::kBrine:
+      cell->aux = static_cast<std::uint8_t>(std::min<unsigned>(255U, cell->aux + 1U));
+      if (cell->mass >= 120U && cell->temperature < 160 && cell->aux >= 24U && adjacent_crystal &&
+          change_phase(*cell, MaterialId::kCrystal, cell->temperature, 0U, config, populations,
+                       reactions, stats)) {
+        ++stats.crystals_grown;
+      }
+      break;
+    case MaterialId::kCrystal:
+      if (adjacent_water) {
+        cell->aux = static_cast<std::uint8_t>(std::min<unsigned>(255U, cell->aux + 1U));
+      } else if (cell->aux > 0U) {
+        --cell->aux;
+      }
+      if (cell->aux >= 40U && adjacent_water &&
+          change_phase(*cell, MaterialId::kBrine, cell->temperature, 0U, config, populations,
+                       reactions, stats)) {
+        ++stats.crystals_dissolved;
+      }
+      break;
+    case MaterialId::kSteam:
+    case MaterialId::kSmoke: {
+      cell->aux = static_cast<std::uint8_t>(std::min<unsigned>(255U, cell->aux + 1U));
+      const bool exits = gravity.active && !world.in_bounds(x - gravity.dx, y - gravity.dy);
+      if (cell->material == MaterialId::kSteam && cell->temperature <= 80 && cell->aux >= 20U) {
+        if (change_phase(*cell, MaterialId::kWater, 80, 0U, config, populations, reactions,
+                         stats)) {
+          break;
+        }
+      }
+      // Finite plumes vent through the up-gravity boundary after a readable dwell, or
+      // dissipate after a bounded lifetime if trapped. This is an explicit open system.
+      if ((exits && cell->aux >= 32U) || cell->aux >= 224U) {
+        --populations[material_index(cell->material)];
+        *cell = Cell{};
+        ++stats.gas_cells_escaped;
+      }
+      break;
+    }
+    default:
+      break;
+    }
+  }
+}
+
 } // namespace
 
 DynamicsStats DynamicsEngine::step(World& world, const InputFrame& input, std::uint64_t tick,
-                                   WorkBudget& event_budget,
-                                   WorkBudget& reaction_budget) const noexcept {
+                                   WorkBudget& event_budget, WorkBudget& reaction_budget,
+                                   const DynamicsConfig& config) const noexcept {
   const InputFrame frame = sanitize_input_frame(input);
   DynamicsStats stats{};
-  transport(world, frame, tick, stats);
-  update_fire_lifecycle(world, stats);
-  react(world, event_budget, reaction_budget, stats);
-  exchange_heat(world, stats);
+  Population populations{};
+  if (population_limits_enabled(config)) {
+    populations = world.totals().cell_count;
+  }
+  transport(world, frame, tick, event_budget, config, stats);
+  update_fire_lifecycle(world, config, populations, stats);
+  react(world, event_budget, reaction_budget, config, populations, stats);
+  exchange_heat(world, config, stats);
+  if (config.advanced) {
+    update_phases(world, frame, tick, config, populations, reaction_budget, stats);
+  }
   return stats;
 }
 

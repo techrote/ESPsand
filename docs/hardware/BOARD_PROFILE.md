@@ -91,7 +91,7 @@ The intended primary human-facing orientation is **USB up, LEDs facing the obser
 | Exact LED silicon | NEEDS_PHYSICAL_VALIDATION | Not required while compatible timing is confirmed. |
 | Pixel ordering | KNOWN, physical | Linear row-major: top-left is index 0; each row advances left-to-right, then the next row begins at its left edge. `index = y * 8 + x`. |
 | RGB/GRB byte order | KNOWN, physical | RGB. `NEO_GRB` visibly swapped requested red/green while blue remained correct; `NEO_RGB` was physically confirmed. |
-| Development brightness ceiling | ASSUMED policy | All output is centrally clamped to 32/255 or less; full-panel primary diagnostics use 16/255. |
+| Product output policy | ASSUMED software policy, accepted PR #38 | Scalar ceiling 255 permits sparse highlights; ordinary Beauty base shading stays <=127. Every frame passes the mandatory 4096 dimensionless aggregate limiter, checked against exact pinned-driver scaling. Full-panel primary diagnostics still request 16/255. These code-domain rules are not measured electrical limits. |
 | Practical sustained ceiling | NEEDS_PHYSICAL_VALIDATION | Vendor warns that excessive brightness can rapidly heat/damage the board. Establish by later soak evidence. |
 
 The nominal 800 mA LDO rating must not be treated as an LED current budget.
@@ -124,7 +124,7 @@ In the intended primary orientation, USB is physically up, SIDE spans viewer-lef
 ESPsand uses BOOT as GPIO0 active-low. The host-tested gesture state machine is:
 
 - <=600 ms stable press: short/reset event;
-- >=800 ms stable press: long/next-diagnostic event emitted once while held;
+- >=800 ms stable press: long/next event emitted once while held (product scene or diagnostic page);
 - 600–800 ms ambiguity band: no event;
 - release after a long press does not emit an additional short event.
 

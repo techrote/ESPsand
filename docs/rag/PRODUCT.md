@@ -1,4 +1,4 @@
-# ESPsand v0 product contract
+# ESPsand product contract
 
 ## One-sentence definition
 
@@ -12,16 +12,16 @@ The showcase should feel alive rather than menu-driven.
 
 ## Required controls
 
-- Short BOOT press: reset/reseed the current scene.
+- Short BOOT press: reset the current scene at the same seed.
 - Long BOOT press: advance to the next scene.
 - Tilt: continuously reorients world gravity.
 - Shake/swing/tap: scene-aware disturbance input.
-- Capacitive zone A/B, when feasible on the actual board without additional components: scene-specific material/event injection.
+- Admitted coarse GPIO1–7 edge contact: pinch-gated spatial slider and combo events. Independent A/B buttons remain disabled on this board.
 - Ambiguous/common-mode capacitive disturbance may intentionally map to combo/rare events; perfect touch UI reliability is not a goal.
 
 ## Required hero content
 
-The v0 content target is:
+The original hero content target was:
 
 1. lava + water with steam/crust/cooling;
 2. sodium-like reactive material + water with energetic fizz/heat/gas/impulse;
@@ -32,12 +32,14 @@ The v0 content target is:
 
 Hazardous real-world chemistry is never part of the project requirements. These are stylized simulations.
 
+The current anthology contains twenty scenes: the four accepted hero worlds, eight material worlds and eight resource-driven ecologies. [SCENES.md](SCENES.md) defines the retained order, causal identity and physical interaction for each. A shared-core native and standalone WebAssembly evaluator supports development; the board itself remains autonomous.
+
 ## Experience requirements
 
 - Cold boot reaches a visible scene quickly.
 - No runtime dependency on Wi-Fi, Bluetooth, cloud services, phone or PC software.
 - Scene changes are obvious without text.
-- Resetting a scene gives recognizable content but may reseed stochastic details.
+- Resetting preserves the seed; advancing a scene increments the unsigned 64-bit seed.
 - Motion response must remain usable while the board hangs from a USB cable.
 - The board must not rely on sustained full-brightness LEDs for spectacle.
 - If capacitive input is unusable on the exact hardware, all scenes remain fully demonstrable through button + IMU.
@@ -56,7 +58,7 @@ Hazardous real-world chemistry is never part of the project requirements. These 
 
 v0 is successful when:
 
-- at least four hero scenes are independently recognizable on the 8×8 output;
+- the anthology's scenes have distinguishable mechanisms, evolution and interventions on the 8×8 output;
 - tilt materially changes flow direction;
 - shake/tap produces useful scene reactions without destabilizing the main loop;
 - BOOT short/long gestures are robust;

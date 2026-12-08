@@ -1,6 +1,6 @@
 # ESPsand v0 implementation roadmap
 
-This roadmap is the reviewed execution sequence. GitHub issues map directly onto these milestones and should normally be completed serially, with physical-board feedback allowed to create focused corrective passes between numbered scene milestones.
+This roadmap retains the original reviewed sequence and the physical corrections that followed it. The Living Microcosms 002 mission extends the accepted implementation with the twenty-scene anthology in [SCENES.md](SCENES.md), shared native/WebAssembly evaluation and the verification campaign in [TESTING_AND_CI.md](TESTING_AND_CI.md). Its delivery remains Draft / HOLD pending review; no new physical qualification is claimed.
 
 ## Milestone A — Foundation and hardware truth
 
@@ -57,7 +57,7 @@ Completed before this pass:
 - added deterministic structural contrast and temporal persistence;
 - replaced broad slab-heavy chemistry layouts with more structured topologies.
 
-### Sparse-touch-pseudo-HDR baseline — current
+### Accepted sparse-touch-pseudo-HDR baseline
 
 Direct physical feedback then showed that even the improved layouts still started/rested with too much material and that the LED chain's useful perceived code range is concentrated near the low end.
 
@@ -86,13 +86,13 @@ This tuning pass must be physically reviewed before using its perceptual thresho
 
 ### D1. Tracer/Dissolution Plume + one additional scene
 
-Next planned breadth milestone after physical validation of the sparse/HDR baseline: implement concentration advection/diffusion and dramatic concentration-dependent colour. New scenes should begin sparse and build complexity through state/input rather than pre-filling large material regions.
+The original breadth proposal was concentration advection/diffusion and a second compact scene. Living Microcosms 002 develops a wider material/ecology anthology instead; it does not claim completion of a physically accurate concentration solver. New scenes begin sparse and build complexity through state/input rather than pre-filling large material regions.
 
 ### D2. v0 integration/release
 
 Tune scene order/defaults/transitions, motion thresholds, optional touch mappings, palette/contrast, persistence, pseudo-HDR thresholds, aggregate-load policy, soak stability, serial diagnostics and release metadata.
 
-Release tuning should be driven by actual board evidence collected from the current four scenes, particularly:
+Release tuning should be driven by actual board evidence collected from the anthology, particularly:
 
 - perceived ordinary centre/max;
 - pseudo-HDR contrast usefulness;
@@ -147,4 +147,4 @@ Every milestone preserves:
 
 ## Deferred post-v0 directions
 
-Multiple distributed boards, physical topology discovery, ESP-NOW boundary exchange, battery power, enclosure-specific calibration, PC/web visualization, user-authored materials/scenes and richer physical-reference integration remain deferred unless promoted by a future issue.
+Multiple distributed boards, physical topology discovery, ESP-NOW boundary exchange, battery power, enclosure-specific calibration, user-authored materials/scenes and richer physical-reference integration remain deferred. Native and browser visualization are now implemented development tools.

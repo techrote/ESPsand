@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <limits>
 
+#include <espsand/sim/scene_limits.hpp>
+
 namespace espsand::sim {
 namespace {
 
@@ -12,6 +14,8 @@ constexpr std::uint64_t kFnvPrime = 1099511628211ULL;
 constexpr std::uint32_t kStateHashMagic = 0x45535034U;
 constexpr std::uint8_t kFixtureCenterX = static_cast<std::uint8_t>(kWorldWidth / 2U);
 constexpr std::uint8_t kFixtureCenterY = static_cast<std::uint8_t>(kWorldHeight / 2U);
+constexpr DynamicsConfig kProductDynamics{false, kProductMaterialCellLimit, true};
+constexpr DynamicsConfig kAdvancedProductDynamics{true, kProductMaterialCellLimit, true};
 
 class StableHasher {
 public:
@@ -151,17 +155,9 @@ Model::Model(const ModelConfig& config) noexcept {
 
 void Model::init(const ModelConfig& config) noexcept {
   config_ = config;
-  switch (config_.scene) {
-  case SceneId::kDeterminismFixture:
-  case SceneId::kDynamicsFixture:
-  case SceneId::kLavaWater:
-  case SceneId::kSodiumWater:
-  case SceneId::kOilFire:
-  case SceneId::kMossGarden:
-    break;
-  default:
+  if (!is_product_scene(config_.scene) && config_.scene != SceneId::kDeterminismFixture &&
+      config_.scene != SceneId::kDynamicsFixture) {
     config_.scene = SceneId::kDeterminismFixture;
-    break;
   }
   reset();
 }
@@ -178,7 +174,17 @@ void Model::reset() noexcept {
   sodium_water_stats_ = SodiumWaterSceneStats{};
   oil_fire_stats_ = OilFireSceneStats{};
   moss_garden_stats_ = MossGardenSceneStats{};
+  material_scene_stats_ = MaterialSceneStats{};
+  ecology_stats_ = EcologySceneStats{};
 
+  if (is_material_scene(config_.scene)) {
+    material_scene_.initialize(world_, prng_, material_scene_kind(config_.scene));
+    return;
+  }
+  if (is_ecology_scene(config_.scene)) {
+    ecology_scene_.initialize(world_, prng_, ecology_kind(config_.scene));
+    return;
+  }
   switch (config_.scene) {
   case SceneId::kDynamicsFixture:
     initialize_dynamics_fixture();
@@ -198,6 +204,8 @@ void Model::reset() noexcept {
   case SceneId::kDeterminismFixture:
     initialize_fixture();
     break;
+  default:
+    break;
   }
 }
 
@@ -216,7 +224,27 @@ void Model::step(const InputFrame& input) noexcept {
   sodium_water_stats_ = SodiumWaterSceneStats{};
   oil_fire_stats_ = OilFireSceneStats{};
   moss_garden_stats_ = MossGardenSceneStats{};
+  material_scene_stats_ = MaterialSceneStats{};
+  ecology_stats_ = EcologySceneStats{};
 
+  if (is_material_scene(config_.scene)) {
+    material_scene_stats_ =
+        material_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kAdvancedProductDynamics);
+    material_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
+                                   material_scene_stats_);
+    ++tick_;
+    return;
+  }
+  if (is_ecology_scene(config_.scene)) {
+    ecology_stats_ = ecology_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
+    ecology_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_}, ecology_stats_);
+    ++tick_;
+    return;
+  }
   switch (config_.scene) {
   case SceneId::kDynamicsFixture:
     dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
@@ -224,31 +252,37 @@ void Model::step(const InputFrame& input) noexcept {
   case SceneId::kLavaWater:
     lava_water_stats_ =
         lava_water_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     lava_water_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
                                      lava_water_stats_);
     break;
   case SceneId::kSodiumWater:
     sodium_water_stats_ =
         sodium_water_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     sodium_water_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
                                        sodium_water_stats_);
     break;
   case SceneId::kOilFire:
     oil_fire_stats_ = oil_fire_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     oil_fire_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_}, oil_fire_stats_);
     break;
   case SceneId::kMossGarden:
     moss_garden_stats_ =
         moss_garden_scene_.before_dynamics({world_, prng_, frame, tick_, event_budget_});
-    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_);
+    dynamics_stats_ = dynamics_engine_.step(world_, frame, tick_, event_budget_, reaction_budget_,
+                                            kProductDynamics);
     moss_garden_scene_.after_dynamics({world_, prng_, frame, tick_, event_budget_},
                                       moss_garden_stats_);
     break;
   case SceneId::kDeterminismFixture:
     step_determinism_fixture(frame);
+    break;
+  default:
     break;
   }
 
@@ -287,11 +321,42 @@ MossGardenStateSnapshot Model::moss_garden_state() const noexcept {
   return moss_garden_scene_.snapshot();
 }
 
+const EcologyStateSnapshot& Model::ecology_state() const noexcept {
+  return ecology_scene_.snapshot();
+}
+
+EcologySceneStats Model::ecology_stats() const noexcept {
+  return ecology_stats_;
+}
+
+MaterialSceneStats Model::material_scene_stats() const noexcept {
+  return material_scene_stats_;
+}
+
+MaterialSceneState Model::material_scene_state() const noexcept {
+  return material_scene_.snapshot();
+}
+
 bool Model::invariants_hold() const noexcept {
   if (!world_.invariants_hold()) {
     return false;
   }
 
+  if (is_product_scene(config_.scene)) {
+    const auto totals = world_.totals();
+    for (std::size_t material = 1; material < kMaterialCount; ++material) {
+      if (totals.cell_count[material] > kProductMaterialCellLimit) {
+        return false;
+      }
+    }
+  }
+
+  if (is_material_scene(config_.scene)) {
+    return material_scene_.invariants_hold(world_);
+  }
+  if (is_ecology_scene(config_.scene)) {
+    return ecology_scene_.invariants_hold(world_);
+  }
   if (config_.scene == SceneId::kMossGarden) {
     return moss_garden_scene_.invariants_hold(world_);
   }
@@ -313,7 +378,10 @@ std::uint64_t Model::state_hash() const noexcept {
 
   hasher.add_u32(kStateHashMagic);
   hasher.add_u32(kStateHashSchemaVersion);
-  hasher.add_u32(kMaterialRegistryVersion);
+  // Appended registry entries do not alter the accepted fixture or legacy scene identity.
+  hasher.add_u32(is_material_scene(config_.scene) || is_ecology_scene(config_.scene)
+                     ? kMaterialRegistryVersion
+                     : 1U);
   hasher.add_u32(kCellSchemaVersion);
   hasher.add_u16(static_cast<std::uint16_t>(kWorldWidth));
   hasher.add_u16(static_cast<std::uint16_t>(kWorldHeight));
@@ -329,6 +397,18 @@ std::uint64_t Model::state_hash() const noexcept {
     hasher.add_u32(kOilFireSceneSchemaVersion);
   } else if (config_.scene == SceneId::kMossGarden) {
     hasher.add_u32(kMossGardenSceneSchemaVersion);
+  }
+
+  if (is_material_scene(config_.scene)) {
+    hasher.add_u32(kAdvancedDynamicsSchemaVersion);
+    hasher.add_u32(kMaterialSceneSchemaVersion);
+    const auto state = material_scene_.snapshot();
+    hasher.add_u8(static_cast<std::uint8_t>(state.kind));
+    hasher.add_u16(state.source_reserve);
+    hasher.add_u16(state.thermal_charge);
+  } else if (is_ecology_scene(config_.scene)) {
+    hasher.add_u32(kEcologySceneSchemaVersion);
+    hasher.add_u64(ecology_scene_.state_hash());
   }
 
   hasher.add_u64(config_.seed);

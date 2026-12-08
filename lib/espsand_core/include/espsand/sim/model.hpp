@@ -4,9 +4,11 @@
 #include <cstdint>
 
 #include <espsand/sim/dynamics.hpp>
+#include <espsand/sim/ecology_scenes.hpp>
 #include <espsand/sim/energetic_scenes.hpp>
 #include <espsand/sim/input_frame.hpp>
 #include <espsand/sim/lava_water_scene.hpp>
+#include <espsand/sim/material_scenes.hpp>
 #include <espsand/sim/moss_garden_scene.hpp>
 #include <espsand/sim/prng.hpp>
 #include <espsand/sim/work_budget.hpp>
@@ -23,18 +25,52 @@ enum class SceneId : std::uint8_t {
   kSodiumWater = 3,
   kOilFire = 4,
   kMossGarden = 5,
+  kHydrothermal = 6,
+  kDensityTumbler = 7,
+  kVapourChamber = 8,
+  kCrystalGeode = 9,
+  kTidalSand = 10,
+  kThawSpring = 11,
+  kCohesiveDrops = 12,
+  kEmberVein = 13,
+  kRainshadow = 14,
+  kRootWells = 15,
+  kMycelialExchange = 16,
+  kPredatorPrey = 17,
+  kFloatingColonies = 18,
+  kLichenMutualism = 19,
+  kSporeSuccession = 20,
+  kMetabolicReef = 21,
 };
 
-inline constexpr std::array<SceneId, 4> kProductSceneOrder{{
-    SceneId::kLavaWater,
-    SceneId::kSodiumWater,
-    SceneId::kOilFire,
-    SceneId::kMossGarden,
+inline constexpr std::array<SceneId, 20> kProductSceneOrder{{
+    SceneId::kLavaWater,       SceneId::kSodiumWater,      SceneId::kOilFire,
+    SceneId::kMossGarden,      SceneId::kHydrothermal,     SceneId::kDensityTumbler,
+    SceneId::kVapourChamber,   SceneId::kCrystalGeode,     SceneId::kTidalSand,
+    SceneId::kThawSpring,      SceneId::kCohesiveDrops,    SceneId::kEmberVein,
+    SceneId::kRainshadow,      SceneId::kRootWells,        SceneId::kMycelialExchange,
+    SceneId::kPredatorPrey,    SceneId::kFloatingColonies, SceneId::kLichenMutualism,
+    SceneId::kSporeSuccession, SceneId::kMetabolicReef,
 }};
 
+constexpr bool is_material_scene(SceneId scene) noexcept {
+  return scene >= SceneId::kHydrothermal && scene <= SceneId::kEmberVein;
+}
+
+constexpr bool is_ecology_scene(SceneId scene) noexcept {
+  return scene >= SceneId::kRainshadow && scene <= SceneId::kMetabolicReef;
+}
+
 constexpr bool is_product_scene(SceneId scene) noexcept {
-  return scene == SceneId::kLavaWater || scene == SceneId::kSodiumWater ||
-         scene == SceneId::kOilFire || scene == SceneId::kMossGarden;
+  return scene >= SceneId::kLavaWater && scene <= SceneId::kMetabolicReef;
+}
+
+constexpr MaterialSceneKind material_scene_kind(SceneId scene) noexcept {
+  return static_cast<MaterialSceneKind>(static_cast<unsigned>(scene) - 6U);
+}
+
+constexpr EcologyKind ecology_kind(SceneId scene) noexcept {
+  return static_cast<EcologyKind>(static_cast<unsigned>(scene) - 14U);
 }
 
 constexpr bool uses_shared_dynamics(SceneId scene) noexcept {
@@ -55,22 +91,47 @@ constexpr const char* scene_name(SceneId scene) noexcept {
     return "oil_fire";
   case SceneId::kMossGarden:
     return "moss_garden";
+  case SceneId::kHydrothermal:
+    return "hydrothermal";
+  case SceneId::kDensityTumbler:
+    return "density_tumbler";
+  case SceneId::kVapourChamber:
+    return "vapour_chamber";
+  case SceneId::kCrystalGeode:
+    return "crystal_geode";
+  case SceneId::kTidalSand:
+    return "tidal_sand";
+  case SceneId::kThawSpring:
+    return "thaw_spring";
+  case SceneId::kCohesiveDrops:
+    return "cohesive_drops";
+  case SceneId::kEmberVein:
+    return "ember_vein";
+  case SceneId::kRainshadow:
+    return "rainshadow";
+  case SceneId::kRootWells:
+    return "root_wells";
+  case SceneId::kMycelialExchange:
+    return "mycelial_exchange";
+  case SceneId::kPredatorPrey:
+    return "predator_prey";
+  case SceneId::kFloatingColonies:
+    return "floating_colonies";
+  case SceneId::kLichenMutualism:
+    return "lichen_mutualism";
+  case SceneId::kSporeSuccession:
+    return "spore_succession";
+  case SceneId::kMetabolicReef:
+    return "metabolic_reef";
   }
   return "invalid";
 }
 
 constexpr SceneId next_product_scene(SceneId scene) noexcept {
-  switch (scene) {
-  case SceneId::kLavaWater:
-    return SceneId::kSodiumWater;
-  case SceneId::kSodiumWater:
-    return SceneId::kOilFire;
-  case SceneId::kOilFire:
-    return SceneId::kMossGarden;
-  case SceneId::kMossGarden:
-  case SceneId::kDeterminismFixture:
-  case SceneId::kDynamicsFixture:
-    return SceneId::kLavaWater;
+  for (std::size_t index = 0; index < kProductSceneOrder.size(); ++index) {
+    if (kProductSceneOrder[index] == scene) {
+      return kProductSceneOrder[(index + 1U) % kProductSceneOrder.size()];
+    }
   }
   return SceneId::kLavaWater;
 }
@@ -135,6 +196,11 @@ public:
   MossGardenSceneStats moss_garden_stats() const noexcept;
   MossGardenStateSnapshot moss_garden_state() const noexcept;
 
+  const EcologyStateSnapshot& ecology_state() const noexcept;
+  EcologySceneStats ecology_stats() const noexcept;
+  MaterialSceneStats material_scene_stats() const noexcept;
+  MaterialSceneState material_scene_state() const noexcept;
+
   bool invariants_hold() const noexcept;
   std::uint64_t state_hash() const noexcept;
 
@@ -156,6 +222,8 @@ private:
   SodiumWaterScene sodium_water_scene_{};
   OilFireScene oil_fire_scene_{};
   MossGardenScene moss_garden_scene_{};
+  MaterialScene material_scene_{};
+  EcologyScene ecology_scene_{};
 
   FixtureStateSnapshot fixture_{};
   DynamicsStats dynamics_stats_{};
@@ -163,6 +231,8 @@ private:
   SodiumWaterSceneStats sodium_water_stats_{};
   OilFireSceneStats oil_fire_stats_{};
   MossGardenSceneStats moss_garden_stats_{};
+  MaterialSceneStats material_scene_stats_{};
+  EcologySceneStats ecology_stats_{};
 };
 
 } // namespace espsand::sim

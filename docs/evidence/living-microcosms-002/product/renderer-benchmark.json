@@ -1,0 +1,47 @@
+{
+  "coverage_equivalent_frames": 16000,
+  "timing_unit": "host_process_cpu_us",
+  "rounds": 5,
+  "iterations_per_round": 10000,
+  "material_registry_count": 22,
+  "cases": [
+    {
+      "case": "dense_water",
+      "baseline": 12.3188,
+      "coverage": 9.5079,
+      "subpixel": 9.154,
+      "coverage_speedup": 1.2956
+    },
+    {
+      "case": "sparse_water",
+      "baseline": 3.001,
+      "coverage": 3.0983,
+      "subpixel": 1.9572,
+      "coverage_speedup": 0.9686
+    },
+    {
+      "case": "dense_mixed",
+      "baseline": 9.2335,
+      "coverage": 15.6775,
+      "subpixel": 10.286,
+      "coverage_speedup": 0.589
+    },
+    {
+      "case": "single_cell",
+      "baseline": 1.2539,
+      "coverage": 1.1373,
+      "subpixel": 0.6193,
+      "coverage_speedup": 1.1025
+    }
+  ],
+  "sizeof_presentation": 544,
+  "sizeof_result": 424,
+  "checksum": 23842610,
+  "baseline_ref": "fd509bfdd3e1a84e9cf097635d3f25a98a345759",
+  "source_head": "f5943a0fd4be80e34cae1b6d52b8daed3f1176d0",
+  "working_tree_dirty": false,
+  "compiled_source_sha256": "5d3c1134486974c48089acb231964b47ef57967c76be8d4fc2751a948396c783",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "comparison_scope": "Both projections use current registry; legacy material IDs only"
+}

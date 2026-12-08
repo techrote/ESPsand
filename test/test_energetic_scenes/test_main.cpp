@@ -118,11 +118,13 @@ void test_product_scene_catalogue_is_stable() {
   const SceneId after_oil = espsand::sim::next_product_scene(SceneId::kOilFire);
   const SceneId after_moss = espsand::sim::next_product_scene(SceneId::kMossGarden);
 
-  TEST_ASSERT_EQUAL_UINT8(4U, espsand::sim::kProductSceneOrder.size());
+  TEST_ASSERT_EQUAL_UINT8(20U, espsand::sim::kProductSceneOrder.size());
   TEST_ASSERT_TRUE(after_lava == SceneId::kSodiumWater);
   TEST_ASSERT_TRUE(after_sodium == SceneId::kOilFire);
   TEST_ASSERT_TRUE(after_oil == SceneId::kMossGarden);
-  TEST_ASSERT_TRUE(after_moss == SceneId::kLavaWater);
+  TEST_ASSERT_TRUE(after_moss == SceneId::kHydrothermal);
+  TEST_ASSERT_TRUE(espsand::sim::next_product_scene(SceneId::kMetabolicReef) ==
+                   SceneId::kLavaWater);
   TEST_ASSERT_EQUAL_STRING("sodium_water", espsand::sim::scene_name(SceneId::kSodiumWater));
   TEST_ASSERT_EQUAL_STRING("oil_fire", espsand::sim::scene_name(SceneId::kOilFire));
   TEST_ASSERT_EQUAL_STRING("moss_garden", espsand::sim::scene_name(SceneId::kMossGarden));

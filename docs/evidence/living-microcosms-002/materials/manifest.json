@@ -1,0 +1,63 @@
+{
+  "module_runs": {
+    "rest": {
+      "source_commit": "2a49b2409f9034a0ba00b6b2065e343e8bbfe094",
+      "source_probe_sha256": "5ad744d5c03b843895e6b46701ffd968971676d87366037a31005a87b9a0892c",
+      "input_sha256": {
+        "metrics.csv": "7d9cf05044c2f297be75709d2f318e721af93fcea7ba6157649857a4027819a0",
+        "fixture-config.json": "923cfac102ab39f88074ab7de9e18038cb2a34b08e2af2fa9ca61f41750e97ec",
+        "hydrothermal.jsonl": "c156d532d74290faac4743820dfb253c84eb116d14495bd9a6cd5d94a82944a4",
+        "density_tumbler.jsonl": "1bec2012d86e16bddfb091890bd081349ef89c3b27a3f8666aee2137f96217f7",
+        "vapour_chamber.jsonl": "43f350c9fdd8c5f805cc1e47b889f041ab9b28e1effd1d68a0c9184fb4a9368a",
+        "crystal_geode.jsonl": "5d5ad112fcd8f2aa95d3bc80a0882b22050dfeec73b4db9e7a4e972581fbc536",
+        "tidal_sand.jsonl": "332db826d2ed181fafe85d8122a5d95f6bb72c1bac8ccdc6d8964166502101e7",
+        "thaw_spring.jsonl": "2f4c234e2dda6157e86a8799d0ad4fa7a3fa0f14557bdcf577b4eb698643edb9",
+        "cohesive_drops.jsonl": "30e25530dc3997eb1b7401cde8f773e27914b345c80d4b63bc99a657dd6d19e2",
+        "ember_vein.jsonl": "619ec1ad7cb4c2ea7315e8593e3682bc7702e78da579e185352a3108fd0041cf"
+      }
+    },
+    "handling": {
+      "source_commit": "b5d1648533db56614d967941723dbb8004847571",
+      "source_probe_sha256": "038c6aeff981dc43513828f1ccf9eb56ead8cf56c001a5ce9e03ff856e31d17e",
+      "input_sha256": {
+        "metrics.csv": "a1180f35d4d0309c622471bf978384caf526c8ede2e45ea3cb9564e2cbcf4d54",
+        "fixture-config.json": "98230e1bafae23c97f0787d8f8226da876ec0d1c395a4e5e83e79d5e03726167",
+        "hydrothermal.jsonl": "7b3bba6bac3462671988d8927e3fe4eac990f74e89757986d8832a44df8ade0e",
+        "density_tumbler.jsonl": "091136db5ee40da14c160927727b99f7ec78960afeb8f428654f60ae6ad89854",
+        "vapour_chamber.jsonl": "4e2060328d5701eeb70090384173d8d7b6575e48d512854a3445bd00482d0664",
+        "crystal_geode.jsonl": "5e0559e0dda581e12317144ad876e33ead961cf3aaaaead6131489e33cfb7c3d",
+        "tidal_sand.jsonl": "d869afa51ca8e73c51584e0252a1630f5f62e90fc51a6833dda8dbd2c8aaebbf",
+        "thaw_spring.jsonl": "b4b0a96718e5ce57abdd6b37a06a199cbae979a71aef5db07a6e8fe9fa65795c",
+        "cohesive_drops.jsonl": "4da6c2cd286d1449616bd72755c90c86470b2624ffdc899d6b98f323b6b61e96",
+        "ember_vein.jsonl": "09c5512cceffbfab118ee83bb4acb339cec03254c164561498cedf1801a98961"
+      }
+    }
+  },
+  "compiler_command": "g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror -Ilib/espsand_core/include tools/material_probe.cpp lib/espsand_core/src/*.cpp",
+  "nominal_seconds_per_scene": 3600,
+  "total_module_updates": 3456000,
+  "resolution_source_commit": "b5d1648533db56614d967941723dbb8004847571",
+  "artifact_sha256": {
+    "host-dynamics-stack-16.tsv": "b2c300fe2d5a15c9e9a352d456ec14af03b0358e5d8167efdfe2ce92fe9011f8",
+    "host-dynamics-stack-32.tsv": "24c3448dbcbd911c03c5c410351bf9548362b85b9bc77914dc2fd5e37d2f9ff5",
+    "host-dynamics-stack-8.tsv": "2bced9269f020149a813b12ef6045e8b55184352bd5972f66997d322985fdb57",
+    "module-configs.json": "c381e5e31e9df95b6073c9105f06cec05db610b4956a4dfe1b058de36c3f2e3e",
+    "module-ember-front.png": "aa2a58d6f79f7275b45adcac26a4e15aa3610c61b583cf301ffb9bff900557f9",
+    "module-handling-metrics.csv": "a1180f35d4d0309c622471bf978384caf526c8ede2e45ea3cb9564e2cbcf4d54",
+    "module-native-frames.zip": "7ab57eeca79b7cb1f6ec0b7893f024c9deeab4b18ea0726a514269d158ff9dd7",
+    "module-rest-metrics.csv": "7d9cf05044c2f297be75709d2f318e721af93fcea7ba6157649857a4027819a0",
+    "resolution-fixed-cap.png": "bf539939d1943115a90bdca4d8b535ac901c8d440fbcba825facceb1b008db42",
+    "resolution-matched-area.png": "161c8a50556016b827a387f0cb47afb75d4536b485a2428a99d7f68bb2d29ed0",
+    "resolution-native-frames.zip": "310d6ffa868b3a9f34faa51701aea73c5bcc4f9c66fe6e0ee2aa4130b2c745b5",
+    "resolution-report.json": "ae4ed720f04ee045fae7d79a31ea341f9ad6460c00f0e31d1e54da967b6f3a85",
+    "source-history.bundle": "d6b07c9ac7ea8369e941aa26d48e584e29e00bdaa4ceba21855089890b665ac7"
+  },
+  "source_bundle": {
+    "path": "source-history.bundle",
+    "prerequisites": [
+      "fd509bfdd3e1a84e9cf097635d3f25a98a345759"
+    ],
+    "head_commit": "2a49b2409f9034a0ba00b6b2065e343e8bbfe094",
+    "head_tree": "8e5f55d7c2fcf57ca3fe7bd0910bf4d2d19adcca"
+  }
+}

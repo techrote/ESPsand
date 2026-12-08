@@ -20,7 +20,6 @@ constexpr std::uint64_t kOilRefillStartTick = 280;
 constexpr std::uint64_t kOilIgnitionTick = 340;
 constexpr std::uint8_t kSodiumMass = 184;
 constexpr std::uint8_t kWaterMass = 188;
-constexpr std::uint8_t kOilMass = 190;
 constexpr std::int16_t kSodiumTemperature = 100;
 constexpr std::int16_t kWaterTemperature = 20;
 constexpr std::int16_t kOilTemperature = 28;
@@ -168,6 +167,9 @@ bool ignite_cell(Cell& cell) noexcept {
 }
 
 bool ignite_oil_near_x(World& world, float position, std::uint8_t& ignited_x) noexcept {
+  if (!can_add_product_material(world, MaterialId::kFire)) {
+    return false;
+  }
   const int preferred = slider_to_x(position);
   constexpr std::array<int, 9> kOffsets{{0, -1, 1, -2, 2, -3, 3, -4, 4}};
   for (int offset : kOffsets) {
@@ -187,6 +189,9 @@ bool ignite_oil_near_x(World& world, float position, std::uint8_t& ignited_x) no
 }
 
 bool ignite_one_oil(World& world, Pcg32& prng, bool prefer_left) noexcept {
+  if (!can_add_product_material(world, MaterialId::kFire)) {
+    return false;
+  }
   if (prefer_left) {
     for (std::size_t x = 0; x < kWorldWidth; ++x) {
       for (std::size_t y = 0; y < kWorldHeight; ++y) {

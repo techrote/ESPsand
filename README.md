@@ -1,67 +1,63 @@
-# ESPsand
+# ESPsand — living microcosms
 
-ESPsand v0 is a tiny, physically manipulated material-world showcase for an ESP32-S3 board with an 8×8 RGB matrix, QMI8658C-class 6-axis IMU, USB power and one BOOT button.
+Twenty physically interactive material and ecological worlds for the **Waveshare ESP32-S3-Matrix**: a fixed 16×16 simulation projected onto sixty-four RGB LEDs. Tilt redirects water, grains and vapour; disturbances mix layers or damage colonies; coarse edge contact changes local resources. Persistent material and organism state, bounded interactions and explicit sources give each world a recognizable evolution.
 
-The goal is **not** to prove that an ESP32 can run a falling-sand toy. The goal is to make sixty-four LEDs feel like a surprisingly energetic world: lava hitting water, sodium-like reactive material fizzing in water, oil flashing into flame, tracer plumes changing colour, moss spreading, plants growing, and tiny mites wandering and nibbling.
+This development branch is **experimental / Draft / HOLD**. Firmware, native evaluator and offline WebAssembly evaluator share the same C++ simulation and presentation code. Host qualification does not establish physical LED appearance, sensor sensitivity, target timing or sustained electrical limits.
 
-The board should be compelling while dangling from USB with no enclosure and no external control surface.
+The [mission report](docs/qualification/LIVING_MICROCOSMS_002.md) records the retained scenes, actual captures, source provenance, measured resource costs and full qualification results. The [100-case endurance report](docs/qualification/PRODUCT_ENDURANCE.md) includes both the population defect it exposed and the unchanged passing rerun.
 
-## Core interaction contract
+## Explore the anthology
 
-- **Short BOOT press:** reset/reseed the current scene.
-- **Long BOOT press:** advance to the next scene.
-- **Tilt:** continuously changes the gravity vector projected into the simulated world.
-- **Shake / swing / tap:** injects kinetic disturbance or triggers scene-specific responses.
-- **Experimental component-free capacitive sensing:** broad, deliberately imprecise interaction zones using otherwise-unused ESP32-S3 touch-capable GPIOs if the actual board revision permits it.
-- **USB:** power first; serial diagnostics and development second. No phone app, network service, or PC runtime is required for the showcase.
+| Family | Worlds | Distinguishing processes |
+| --- | --- | --- |
+| Accepted material worlds | Lava + Water; Sodium-like + Water; Oil + Fire | Finite reactions, hot plumes, fuel consumption and bounded replenishment |
+| Accepted garden | Moss Garden | Moisture-driven shoots and a small feeding grazer |
+| New material worlds | Hydrothermal Vent; Density Tumbler; Fluorescent Vapour; Crystal Geode; Granular Tide; Thawing Spring; Cohesive Drops; Ember Vein | Density sorting, viscosity, inertia, buoyancy, deposition/dissolution, avalanches, phase changes and finite reactive fronts |
+| New ecological worlds | Rainshadow; Root Wells; Mycelial Exchange; Predator / Prey; Floating Colonies; Lichen Mutualism; Spore Succession; Metabolic Reef | Resource gradients, connected growth, differentiated organisms, dormancy/recovery, reciprocal exchange, succession and refractory excitation |
 
-## Development status
+See the [scene catalogue](docs/rag/SCENES.md) for each world's evolution and interventions, and the [ecology specification](docs/rag/ECOLOGY.md) for mechanisms and bounds. These are deliberately stylized systems; temperatures and material coefficients are simulation units.
 
-**ES-001 foundation:** the repository has a pinned PlatformIO toolchain, host-native test seam, ESP32-S3 compile target, formatting/CI harness, safe serial hardware probe, and explicit board-profile evidence model.
+## Physical controls
 
-No material simulation or hero scene is implemented in the foundation milestone.
+- **Short BOOT:** restart the current world at the same seed.
+- **Long BOOT:** advance one world and increment the seed. Holding or releasing it does not produce extra changes.
+- **Tilt:** change projected gravity. Primary orientation is USB up, LEDs facing you.
+- **Shake / tap:** disturb material or organisms within scene budgets. Motion and touch never change scenes.
+- **Bare-board edge pinch:** admitted common-mode contact and the pinch-gated coarse slider provide local interventions. Independent A/B touch buttons remain disabled.
 
-## Build and test
+The product works with BOOT and IMU when touch is unavailable. Networking is not required; Wi-Fi and Bluetooth remain off.
 
-See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for complete setup, verification, flashing and serial-probe instructions.
+## Run the interactive evaluator
 
-After installing the pinned Python tools:
+With Python and a C++17 compiler available:
 
-```text
+~~~sh
+python tools/preview.py
+~~~
+
+Open the printed local URL. The evaluator includes enlarged LED output, internal material/temperature/resource fields, a gravity pad, shake/tap/pinch/held-touch controls, all twenty scenes, exact stepping, playback speed, unsigned 64-bit seeds, replay export/import, diagnostics and side-by-side projection modes. Python serves the interface; the firmware C++ core executes every model tick and rendered frame.
+
+The CI **offline-evaluator** artifact contains a standalone **index.html** built from the same C++ core as WebAssembly. Open it in a browser supporting WebAssembly and BigInt; that artifact needs no Python server. Build metadata and native/Wasm parity evidence accompany it. Use the artifact from the exact source head being reviewed.
+
+For image sequences and reproducible commands, see [Development](docs/DEVELOPMENT.md). Captures show software output RGB values, not photographs or calibrated photometry.
+
+## Build and verify
+
+~~~sh
 python -m pip install -r requirements-dev.txt
 python tools/ci.py
-```
+~~~
 
-`tools/ci.py` runs the same three checks as GitHub Actions: clang-format verification, host-native tests, and the ESP32-S3 firmware compile.
+The entry point checks pinned formatting, host-native unit tests, evaluator/replay boundaries, ordinary firmware and minimal-bringup firmware. CI also builds and qualifies the offline evaluator, exercises actual browser controls and packages exact-source compiled artifacts.
 
-Hardware assumptions and the exact evidence still required are tracked in [`docs/hardware/BOARD_PROFILE.md`](docs/hardware/BOARD_PROFILE.md).
+[Development](docs/DEVELOPMENT.md) documents individual commands, diagnostics, artifact provenance and the separate owner-controlled upload procedure. No build, test, capture or packaging command flashes a board.
 
-## v0 product principles
+## Hardware and output policy
 
-1. Prefer **apparent life and material interaction** over raw simulation breadth.
-2. Keep the pure simulation deterministic and host-testable even when showcase runs are seeded randomly.
-3. Do not hard-code uncertain board pin assumptions as facts. Identify and record the actual board revision and evidence status.
-4. Treat the 8×8 LEDs as a display, not necessarily as the simulation grid. A higher-resolution internal field may be downsampled to 8×8.
-5. Build energetic-looking effects under a conservative global brightness/current budget; visual punch should come from contrast, timing and motion, not sustained maximum LED power.
-6. Physical sodium, combustible oils, live organisms, dyes, UV sources and similar materials are **not** required by ESPsand. All hazardous-looking scenes are simulations.
-7. Networking and multi-board topology are explicitly deferred from v0.
+[BOARD_PROFILE.md](docs/hardware/BOARD_PROFILE.md) remains the authority for the identified FH4R2 board, physical corrections and evidence status. The 4 MB flash / 2 MB PSRAM profile, RGB row-major ordering, GPIO assignments, IMU axis mapping and admitted touch channels are retained.
 
-## RAG planning pack
+The accepted product policy permits scalar 255 for sparse highlights, keeps ordinary Beauty base shading at or below 127 and enforces **4096 dimensionless aggregate output-code units** on every physical frame. The limiter checks the exact integer scaling used by the pinned LED driver as well as its conservative estimate. These code-domain limits are not measured milliamps or a certified thermal rating. See [Rendering](docs/rag/RENDERING.md) and [Power policy](docs/hardware/POWER_POLICY.md).
 
-Implementation agents should begin with [`docs/rag/INDEX.md`](docs/rag/INDEX.md).
+## Implementation guide
 
-The pack contains the authoritative v0 product intent, hardware assumptions, architecture, input model, simulation semantics, scene catalogue, test/CI expectations, reviewed roadmap, and execution contract for autonomous issue work.
-
-## Planned implementation sequence
-
-The GitHub issues are intended to be completed serially unless an issue explicitly states otherwise:
-
-1. repository/toolchain and hardware-characterisation foundation;
-2. board I/O abstraction, matrix, IMU, BOOT button and diagnostics;
-3. component-free capacitive interaction feasibility work;
-4. deterministic host-testable world/material kernel;
-5. rendering/downsampling and LED power budget;
-6. motion-aware material transport, thermal/gas behaviour and reactions;
-7. polished hero scenes;
-8. biology, tracer-plume and showcase integration;
-9. release-quality polish and hardware validation.
+Begin with the [RAG index](docs/rag/INDEX.md) and repository AGENTS.md. The [architecture](docs/rag/ARCHITECTURE.md) separates acquisition, input delivery, deterministic simulation, presentation and physical output. All product worlds use fixed storage and the accepted sparse population policy. A separate experiment compares actual 8×8, 16×16 and 32×32 shared dynamics; the shipping world remains 16×16.

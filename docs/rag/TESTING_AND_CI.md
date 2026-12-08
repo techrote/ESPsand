@@ -1,106 +1,66 @@
-# ESPsand v0 testing, CI and evidence
+# Verification, CI and evidence
 
-## Principle
+The same C++ simulation and presentation sources run in native qualification, the browser's compiled WebAssembly core and product firmware. Automated evidence covers deterministic behavior, bounded resources and emitted RGB codes. It does not establish physical LED appearance, sensor accuracy, electrical current or sustained ESP32-S3 timing.
 
-Automate everything that does not genuinely require the physical board. Never fabricate hardware validation or subjective readability results.
+## Required verification
 
-`python tools/ci.py` remains the reproducible verification entry point used by GitHub Actions.
+Run `python tools/ci.py` after installing the pinned development dependencies. It preserves the established campaign and adds evaluator and artifact checks:
 
-## Automated layers
+1. `tools/format.py --check` checks the repository's C/C++ formatting contract.
+2. PlatformIO native Unity suites exercise foundation, board policy, touch, input delivery, scheduling, simulation, materials, ecology, output and product integration.
+3. `tools/test_preview.py` exercises the shared-core bridge, all twenty scenes, full-range 64-bit seeds, input validation, atomic invalid replay rejection and HTTP session isolation.
+4. `tools/test_build_receipt.py` checks that changed source or binaries cannot be relabelled as a verified firmware build, including mutations during packaging.
+5. Both `esp32s3` and `esp32s3_bringup` compile with the retained pinned PlatformIO environments.
+6. A build receipt records the source commit/tree, verification scope and hashes of the firmware binaries only after the required commands succeed and the source identity remains unchanged.
 
-### Host-native tests
+`tools/package_firmware.py` requires a matching clean-source receipt. It freezes and rechecks the recorded bytes, reads board/toolchain metadata from that immutable commit and writes an atomic archive with deterministic entry metadata. The receipt is embedded in the package. An old successful build cannot authorize binaries from a later source revision.
 
-Pure core builds under C++17 with `-Wall -Wextra -Wpedantic -Werror` and Unity tests.
+## Behavioral and boundary coverage
 
-Existing ES-004 through ES-009 suites continue to cover deterministic state/PRNG, renderer/output limiting, shared dynamics/reactions, all four product scenes, bounded ecology/agents, temporal persistence and full-perimeter product worlds.
+The original golden fixture and generic dynamics remain regression anchors. Accepted scene tests continue to cover finite fuel, reactions, tilt, direct spatial touch, moss growth and mites. Advanced material tests cover viscosity/inertia, buoyancy, thermal propagation, phase transitions, cohesive drops, granular slips, crystal growth/dissolution and bounded reactions. Ecology tests cover resource-seeking topology, nutrient depletion, differentiated organisms, predation, dormancy, recovery and long-horizon population bounds.
 
-### Readability regression suite — issue #35
+Product integration checks the twenty-scene catalogue, repeated cross-scene resets, presentation history isolation, heap-free hot paths and exact output limiting. Every product material is capped at fifteen logical cells; diagnostic fixtures are exempt. The original four worlds retain zero Wall cells. Authored internal obstacles are permitted in new scenes, while all twenty preserve the physical perimeter as available content space.
 
-`test_readability` adds four focused guards against the physical blockiness regression:
+Input-delivery tests include invalid floating-point values, duplicate/out-of-order timestamps, stale sensor samples, stale pending impulse replacement, one-shot coalescing, a 10,000-sample burst and recovery. Scheduler tests cover long stalls and integer overflow without an unbounded catch-up loop. Host tests check the established gravity transform and button state machine; they do not substitute for a physical orientation check.
 
-1. **Coverage preservation:** a physical block sourced by one occupied logical subcell must project with lower RGB energy than the same material filling all four logical subcells.
-2. **Uniform-liquid structure:** a completely uniform 16x16 water world must render byte-identically on repeat, expose at least four non-black RGB values, and contain no exact-identical horizontal/vertical run longer than four physical LEDs.
-3. **Initial product diversity:** every product scene must begin with at least six non-black physical RGB values and no exact-identical non-black run longer than four LEDs.
-4. **Settled product diversity:** after 180 downward-gravity ticks, every product scene must still expose at least four non-black RGB values, have no exact-identical non-black run longer than five LEDs, and retain model invariants.
+The output limiter is tested against the pinned driver's integer channel transform, including a case in which proportional accounting alone underestimates the emitted load. Every emitted frame must fit 4096 dimensionless RGB-code units. This is a software envelope, not a measured current rating.
 
-These tests establish deterministic spatial diversity and protect against obvious large flat blocks. They intentionally do not encode a subjective aesthetic score.
+## Long-running product witness
 
-### Existing behavioral regression
+`python tools/qualify_product.py` compiles a clean committed source snapshot and records its exact source manifest. The default campaign runs:
 
-The readability work keeps the full existing behavioral suites rather than replacing them with projection tests. In particular:
+- all twenty scenes for 216,000 ticks under rest and handling traces at the firmware seed;
+- all twenty scenes for 10,000 ticks under input bursts at seeds 1, 9,007,199,254,740,993 and 18,446,744,073,709,551,615;
+- two independent Models and two product presentations throughout every case.
 
-- Lava + Water still locks deterministic setup/replay, crust+steam reaction, tilt divergence, bounded crust remixing, touch events and long randomized stress;
-- Sodium-like + Water still locks finite reactant consumption, shared reaction impulse, fixed-seed replay and bounded inputs;
-- Oil + Fire still locks oil-over-water identity, finite fuel consumption, fire expiry/extinction, refill/re-ignition and deterministic replay;
-- Moss Garden still locks moisture-gated growth, feeding/energy, starvation, tilt-dependent ecology, independent mite motion, overlay visibility and bounded external events;
-- renderer/dynamics/foundation/board/touch suites remain unchanged except where a test explicitly encoded superseded slab quantities.
+Every tick checks model/material invariants, event/reaction limits, exact channel scaling, the aggregate output budget and equality of the two emitted frames. Canonical state hashes are compared periodically. The final quarter also records visible/world changes and causal activity counters, so a mature stable scene can be distinguished from a failed or dormant mechanism. There is no universal aesthetic score or requirement that every material keep reacting forever.
 
-Two initial-material quantity guards were deliberately recalibrated rather than adding slab material back: Lava now requires at least 12k water and 2k lava mass; Sodium requires over 10k water plus finite reactant. All causal behavior tests remain intact.
+The first integrated campaign exposed reaction-created sixteenth Crust, Steam and Smoke cells in the three accepted energetic scenes. Its failing traces are retained as evidence. The correction enforces net product admission without enabling advanced physics in those scenes; finite fire can still expire when the Smoke population is full. Long-rest Lava may mature into a capped crust deposit, since its original rules do not dissolve crust.
 
-### Green implementation probe
+## Memory-safety and stack evidence
 
-CI run **#116 / 34938038488** passed on implementation head `ff2f07057f9e089716fc414fb29a696fc4e1fee2`:
+`python tools/sanitizer_campaign.py` compiles selected actual Unity suites with AddressSanitizer, UndefinedBehaviorSanitizer and float-cast-overflow checks. It records compiler flags, compiled-input hashes, logs and the source identity. Leak detection is disabled only if the valid-program capability probe explicitly reports its ptrace incompatibility; that limitation remains in the report.
 
-- formatting: pass across **74 C/C++ source files**;
-- native tests: **95/95 pass**;
-- `test_readability`: **4/4 pass**;
-- normal `esp32s3`: **SUCCESS**, RAM **34,824 / 327,680 (10.6%)**, flash **457,749 / 1,310,720 (34.9%)**;
-- `esp32s3_bringup`: **SUCCESS**, RAM **31,132 / 327,680 (9.5%)**, flash **408,429 / 1,310,720 (31.2%)**;
-- no project/compiler warnings observed; only GitHub Actions Node-runtime deprecation notices.
+The same command records unsanitized individual function stack frames from the native compiler and, when already installed, the pinned Xtensa compiler. These are compiler observations for the recorded flags. They are not complete call-chain bounds, RTOS stack watermarks or target execution timing. No toolchain is downloaded implicitly by this campaign.
 
-The final merge gate must repeat the full verification on the exact documented head.
+## Native and WebAssembly evaluator qualification
 
-## Deterministic trace policy
+The native evaluator uses a compiled shared library. The standalone evaluator embeds a WebAssembly build from the same sources using the pinned official Emscripten SDK. `tools/test_wasm.py` compares complete native/Wasm snapshots, alternative projection frames and adversarial input behavior; JSON seed strings preserve the complete unsigned 64-bit range.
 
-The original ES-004 golden trace remains unchanged.
+`tools/browser_smoke.py` exercises actual Chromium controls against both native and standalone evaluators. It records desktop/mobile screenshots, control and replay results, JavaScript errors and unexpected network requests. This is browser execution evidence, separate from simulation unit tests.
 
-`Model::state_hash()` remains a non-cryptographic replay identity over future-affecting state. Issue #35 deliberately advances Lava/Sodium/Oil schemas to version 3 because their model topology/source geometry changed. Moss remains schema 1 because its correction is renderer-only.
+The GitHub workflow checks out the exact pull-request head rather than a synthetic merge revision. Its verification job runs the ordinary campaign, sanitizers, compiler stack study, native captures and firmware packaging. The separate offline job builds and compares WebAssembly, then runs both browser campaigns. Artifacts retain source identities and hashes; failed jobs may upload partial evidence and must not be described as passing deliveries.
 
-Coverage-aware projection, deterministic structural shading and runtime RGB persistence do not enter model hashes because none can affect future simulation.
+## Visual evaluation
 
-Unexplained duplicate-model divergence remains a defect.
+`tools/capture_preview.py` produces actual limited output-code sequences and a machine-readable report. Rest and handling traces answer different questions. Early event-near captures resolve short energetic fronts; longer sequences expose ecological growth, depletion and recovery. The capture tool's snapshots are not a replacement for the endurance witness's every-tick checks.
 
-## Firmware compile
+The accepted readability regressions remain: partial coverage is dimmer than a filled block, uniform liquid retains deterministic structure, and the original scenes avoid broad identical runs. New rendering choices are evaluated side by side on the same model state. Images are software renderings, without claims about measured optical response.
 
-CI builds:
+## Device qualification and delivery status
 
-- normal `esp32s3` product firmware;
-- `esp32s3_bringup` hardware-diagnostic firmware.
+Use [BOARD_PROFILE.md](../hardware/BOARD_PROFILE.md), [POWER_POLICY.md](../hardware/POWER_POLICY.md), [INPUTS.md](INPUTS.md) and [RENDERING.md](RENDERING.md) as the current authorities. The accepted scalar allowance is 255 with ordinary base shading at or below 127 and a mandatory 4096-unit limiter; the obsolete provisional 32/255 scalar is not the current product setting.
 
-The readability renderer adds only a small firmware-size increase relative to ES-009; the green implementation probe remained at 10.6% RAM and 34.9% application flash.
+Physical follow-up still requires the owner to inspect four-direction orientation, BOOT/touch behavior, optical contrast/persistence, sustained current/temperature, real frame timing, stack watermark and a multi-scene device soak. This mission does not flash a board or infer those results from compilation.
 
-## Formatting
-
-`tools/format.py --check` applies the repository clang-format contract to all C/C++ source and test files. The issue-#35 implementation probe checked 74 files successfully.
-
-## Physical validation gates — readability correction #35
-
-CI cannot prove the user's readability complaint is solved. After flashing corrected `main`, evaluate:
-
-1. **Coverage:** thin one-logical-cell streams/shorelines should look visibly less full than dense 2x2 regions instead of inflating into identical square pixels.
-2. **Lava:** the hot source should read as a narrow/meandering stream meeting an irregular water body rather than two large rectangles.
-3. **Sodium:** individual bright drops should be trackable against an uneven pool before finite reaction events.
-4. **Oil:** fuel should read as separated ribbons/pockets and the fire as a spreading/depleting front rather than a broad amber/orange slab.
-5. **Moss:** blue/green regions should retain coherent ecology while showing enough internal structure to avoid large featureless blocks.
-6. **World-locked texture:** structural contrast should stay attached to material/world structure rather than twinkle like decorative random noise.
-7. **Persistence:** frame continuity should remain useful without excessive smear; reaction highlights and mites should remain crisp.
-8. **Orientation:** tilt all four directions and confirm shared gravity remains causally understandable.
-9. **Perimeter:** all 28 edge LEDs remain available to content; no containment frame may return.
-10. **Limiter/timing:** collect normal runtime rates, work counters and requested/applied/load telemetry across scenes.
-11. **Soak:** retain the existing 30–60 minute-or-longer multi-scene soak before altering the provisional 32/255 brightness ceiling or 4096-unit load envelope.
-
-Do not infer electrical/thermal safety from software load units or a short visual check.
-
-## Serial evidence
-
-Common telemetry remains scene/seed/tick/hash, measured IMU/simulation/render rates, timing maxima, normalized motion and limiter state. Chemistry/ecology scene lines remain available for reaction and lifecycle evidence.
-
-Renderer blockiness tests do not require new runtime telemetry because their invariants are pure deterministic projection properties.
-
-## PR checklist
-
-Every implementation PR records linked issue, implementation/architecture changes, host-test result, firmware build result, exact CI status, outstanding hardware evidence and reconciled documentation.
-
-## Merge rule
-
-Autonomous work may merge only after required automated checks pass on the exact final head and any non-deferrable acceptance gate is satisfied. Hardware-only/readability observations may remain explicit post-merge validation items when the issue permits remote completion.
+The mission delivery remains **Draft / HOLD**. Passing automated checks do not authorize merging or flashing. Exact final counts, source identities, artifact hashes, scene decisions and remaining limitations belong in the mission qualification report rather than an earlier historical CI total.

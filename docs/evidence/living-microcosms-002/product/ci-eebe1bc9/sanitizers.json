@@ -1,0 +1,851 @@
+{
+  "schema": 1,
+  "passed": true,
+  "source_root": "/home/runner/work/ESPsand/ESPsand",
+  "compiled_inputs_sha256": "5ee6c409806f3e3b2f15c906598878600df1a62b33f6a98b107e2fc38bec33f9",
+  "script_sha256": "4af2c88d91c5f5414a910939564104bd7e615d6e802b8c4f8d7d2a200787a12e",
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "c_compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "release": "7.0.0-1020-azure"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "float-cast-overflow"
+  ],
+  "scope": "Selected actual shared-core Unity suites on this host; no target-device execution or physical observations",
+  "suites": [
+    {
+      "returncode": 0,
+      "wall_seconds": 10.828646770000006,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_product_anthology.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_product_anthology"
+      ],
+      "suite": "test_product_anthology",
+      "passed": true,
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "returncode": 0,
+      "wall_seconds": 0.017078081999983397,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_product_admission.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_product_admission"
+      ],
+      "suite": "test_product_admission",
+      "passed": true,
+      "tests": 9,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "returncode": 0,
+      "wall_seconds": 0.0756375389999846,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_advanced_materials.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_advanced_materials"
+      ],
+      "suite": "test_advanced_materials",
+      "passed": true,
+      "tests": 15,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "returncode": 0,
+      "wall_seconds": 16.779977550000012,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_ecology_scenes.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_ecology_scenes"
+      ],
+      "suite": "test_ecology_scenes",
+      "passed": true,
+      "tests": 23,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "returncode": 0,
+      "wall_seconds": 0.013200647000019217,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_runtime_delivery.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_runtime_delivery"
+      ],
+      "suite": "test_runtime_delivery",
+      "passed": true,
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "returncode": 0,
+      "wall_seconds": 0.10713733000000047,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_output_exact.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_output_exact"
+      ],
+      "suite": "test_output_exact",
+      "passed": true,
+      "tests": 5,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "returncode": 0,
+      "wall_seconds": 0.05697263999999791,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_presentation.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_presentation"
+      ],
+      "suite": "test_presentation",
+      "passed": true,
+      "tests": 13,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "returncode": 0,
+      "wall_seconds": 0.042780749999991485,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_simulation_core.log",
+      "command": [
+        "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/test_simulation_core"
+      ],
+      "suite": "test_simulation_core",
+      "passed": true,
+      "tests": 12,
+      "failures": 0,
+      "ignored": 0
+    }
+  ],
+  "stack_usage": {
+    "host": {
+      "returncode": 0,
+      "wall_seconds": 4.518940745999998,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/stack-host/compile.log",
+      "command": [
+        "/usr/bin/g++",
+        "-std=gnu++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-fstack-usage",
+        "-I/home/runner/work/ESPsand/ESPsand/lib/espsand_core/include",
+        "-c",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/axis_transform.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/button_gesture.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/diagnostic_controller.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/dynamics.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/foundation.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_accumulator.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_frame.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/lava_water_scene.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/model.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/moss_garden_scene.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/motion_interpreter.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/output_limiter.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/prng.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/product_view.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/scene_effects.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/scene_presentation.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/touch_normalizer.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/touch_semantics.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world_renderer.cpp"
+      ],
+      "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "available": true,
+      "scope": "Unsanitized individual function frames emitted by this compiler and these flags; excludes whole-call-chain, interrupt/RTOS and device execution measurements",
+      "frame_count": 142,
+      "largest_individual_frame_bytes": 1728,
+      "unbounded_dynamic_frames": [],
+      "largest_frames": [
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world_renderer.cpp:411:14:espsand::render::RenderResult espsand::render::WorldRenderer::render(const espsand::sim::World&, const espsand::render::RenderConfig&) const",
+          "bytes": 1728,
+          "kind": "static",
+          "file": "world_renderer.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/dynamics.cpp:758:15:espsand::sim::DynamicsStats espsand::sim::DynamicsEngine::step(espsand::sim::World&, const espsand::sim::InputFrame&, uint64_t, espsand::sim::WorkBudget&, espsand::sim::WorkBudget&, const espsand::sim::DynamicsConfig&) const",
+          "bytes": 1552,
+          "kind": "dynamic,bounded",
+          "file": "dynamics.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/model.cpp:217:6:void espsand::sim::Model::step(const espsand::sim::InputFrame&)",
+          "bytes": 880,
+          "kind": "dynamic,bounded",
+          "file": "model.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/scene_presentation.cpp:149:20:espsand::render::PresentationResult espsand::render::ScenePresentation::render(const espsand::sim::World&, uint64_t, const espsand::render::PresentationConfig&, const espsand::render::OverlayFrame&)",
+          "bytes": 608,
+          "kind": "static",
+          "file": "scene_presentation.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:150:6:void espsand::sim::{anonymous}::diffuse(std::array<unsigned char, 256>&, int)",
+          "bytes": 576,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp:274:20:espsand::sim::MaterialSceneStats espsand::sim::MaterialScene::before_dynamics(espsand::sim::MaterialSceneTickContext)",
+          "bytes": 464,
+          "kind": "dynamic,bounded",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:703:6:void espsand::sim::EcologyScene::update_organisms(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 432,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:989:6:void espsand::sim::EcologyScene::update_metabolism(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 384,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/lava_water_scene.cpp:215:21:espsand::sim::LavaWaterSceneStats espsand::sim::LavaWaterScene::before_dynamics(espsand::sim::LavaWaterTickContext) const",
+          "bytes": 352,
+          "kind": "static",
+          "file": "lava_water_scene.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/moss_garden_scene.cpp:354:22:espsand::sim::MossGardenSceneStats espsand::sim::MossGardenScene::before_dynamics(espsand::sim::MossGardenTickContext)",
+          "bytes": 352,
+          "kind": "static",
+          "file": "moss_garden_scene.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:580:6:void espsand::sim::EcologyScene::update_biomass(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 336,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp:263:23:espsand::sim::SodiumWaterSceneStats espsand::sim::SodiumWaterScene::before_dynamics(espsand::sim::{anonymous}::TickContext) const",
+          "bytes": 320,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp:340:19:espsand::sim::OilFireSceneStats espsand::sim::OilFireScene::before_dynamics(espsand::sim::{anonymous}::TickContext) const",
+          "bytes": 320,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/lava_water_scene.cpp:178:6:void espsand::sim::LavaWaterScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&) const",
+          "bytes": 288,
+          "kind": "static",
+          "file": "lava_water_scene.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp:53:6:void espsand::sim::MaterialScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&, espsand::sim::MaterialSceneKind)",
+          "bytes": 272,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/moss_garden_scene.cpp:260:15:uint16_t espsand::sim::{anonymous}::inject_rain(espsand::sim::World&, uint8_t)",
+          "bytes": 272,
+          "kind": "static",
+          "file": "moss_garden_scene.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:195:6:bool espsand::sim::{anonymous}::rain(espsand::sim::World&, int)",
+          "bytes": 256,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp:228:6:void espsand::sim::SodiumWaterScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&) const",
+          "bytes": 256,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp:302:6:void espsand::sim::OilFireScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&) const",
+          "bytes": 256,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp:364:6:void espsand::sim::OilFireScene::after_dynamics(espsand::sim::{anonymous}::TickContext, espsand::sim::OilFireSceneStats&) const",
+          "bytes": 256,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/moss_garden_scene.cpp:315:6:void espsand::sim::MossGardenScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&)",
+          "bytes": 256,
+          "kind": "static",
+          "file": "moss_garden_scene.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:1107:19:espsand::sim::EcologySceneStats espsand::sim::EcologyScene::before_dynamics(espsand::sim::EcologyTickContext)",
+          "bytes": 240,
+          "kind": "dynamic,bounded",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:80:6:void espsand::sim::{anonymous}::place(espsand::sim::World&, int, int, espsand::sim::MaterialId, uint8_t, uint8_t)",
+          "bytes": 240,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp:181:6:bool espsand::sim::MaterialScene::inject(espsand::sim::MaterialSceneTickContext, int, int, espsand::sim::MaterialId, int16_t, espsand::sim::MaterialSceneStats&, uint8_t)",
+          "bytes": 240,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:408:6:void espsand::sim::EcologyScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&, espsand::sim::EcologyKind)",
+          "bytes": 224,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp:287:6:void espsand::sim::SodiumWaterScene::after_dynamics(espsand::sim::{anonymous}::TickContext, espsand::sim::SodiumWaterSceneStats&) const",
+          "bytes": 224,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/lava_water_scene.cpp:255:6:void espsand::sim::LavaWaterScene::after_dynamics(espsand::sim::LavaWaterTickContext, espsand::sim::LavaWaterSceneStats&) const",
+          "bytes": 224,
+          "kind": "static",
+          "file": "lava_water_scene.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp:428:6:void espsand::sim::MaterialScene::after_dynamics(espsand::sim::MaterialSceneTickContext, espsand::sim::MaterialSceneStats&)",
+          "bytes": 224,
+          "kind": "dynamic,bounded",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/moss_garden_scene.cpp:457:6:bool espsand::sim::MossGardenScene::invariants_hold(const espsand::sim::World&) const",
+          "bytes": 224,
+          "kind": "static",
+          "file": "moss_garden_scene.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:1166:6:bool espsand::sim::EcologyScene::invariants_hold(const espsand::sim::World&) const",
+          "bytes": 208,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp:191:6:bool espsand::sim::{anonymous}::ignite_one_oil(espsand::sim::World&, espsand::sim::Pcg32&, bool)",
+          "bytes": 208,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/model.cpp:340:6:bool espsand::sim::Model::invariants_hold() const",
+          "bytes": 208,
+          "kind": "static",
+          "file": "model.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp:197:6:bool espsand::sim::MaterialScene::inject_near(espsand::sim::MaterialSceneTickContext, int, int, int, espsand::sim::MaterialId, int16_t, espsand::sim::MaterialSceneStats&)",
+          "bytes": 192,
+          "kind": "dynamic,bounded",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp:470:6:bool espsand::sim::MaterialScene::invariants_hold(const espsand::sim::World&) const",
+          "bytes": 192,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:1025:6:void espsand::sim::EcologyScene::disturb(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_accumulator.cpp:46:6:void espsand::runtime::InputAccumulator::submit_motion(const espsand::input::MotionSnapshot&, uint64_t)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "input_accumulator.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_accumulator.cpp:79:6:void espsand::runtime::InputAccumulator::submit_touch(const espsand::io::TouchFrame&)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "input_accumulator.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world.cpp:76:6:bool espsand::sim::World::invariants_hold() const",
+          "bytes": 176,
+          "kind": "static",
+          "file": "world.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/dynamics.cpp:193:10:unsigned int espsand::sim::{anonymous}::like_neighbors(const espsand::sim::World&, int, int, espsand::sim::MaterialId)",
+          "bytes": 160,
+          "kind": "static",
+          "file": "dynamics.su"
+        },
+        {
+          "function": "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp:528:6:void espsand::sim::EcologyScene::update_environment(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 160,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        }
+      ]
+    },
+    "xtensa": {
+      "returncode": 0,
+      "wall_seconds": 5.446727125999985,
+      "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/stack-xtensa/compile.log",
+      "command": [
+        "/home/runner/.platformio/packages/toolchain-xtensa-esp32s3/bin/xtensa-esp32s3-elf-g++",
+        "-std=gnu++17",
+        "-Os",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-fstack-usage",
+        "-I/home/runner/work/ESPsand/ESPsand/lib/espsand_core/include",
+        "-c",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/axis_transform.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/button_gesture.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/diagnostic_controller.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/dynamics.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/foundation.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_accumulator.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_frame.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/lava_water_scene.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/model.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/moss_garden_scene.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/motion_interpreter.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/output_limiter.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/prng.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/product_view.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/scene_effects.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/scene_presentation.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/touch_normalizer.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/touch_semantics.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world.cpp",
+        "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world_renderer.cpp"
+      ],
+      "compiler": "xtensa-esp32s3-elf-g++ (crosstool-NG esp-2021r2-patch5) 8.4.0",
+      "available": true,
+      "scope": "Static Xtensa compiler view of pure core at the recorded -Os flags; not a full Arduino link/call-chain bound, stack watermark, or device timing",
+      "frame_count": 192,
+      "largest_individual_frame_bytes": 1568,
+      "unbounded_dynamic_frames": [],
+      "largest_frames": [
+        {
+          "function": "world_renderer.cpp:411:14:espsand::render::RenderResult espsand::render::WorldRenderer::render(const espsand::sim::World&, const espsand::render::RenderConfig&) const",
+          "bytes": 1568,
+          "kind": "static",
+          "file": "world_renderer.su"
+        },
+        {
+          "function": "dynamics.cpp:758:15:espsand::sim::DynamicsStats espsand::sim::DynamicsEngine::step(espsand::sim::World&, const espsand::sim::InputFrame&, uint64_t, espsand::sim::WorkBudget&, espsand::sim::WorkBudget&, const espsand::sim::DynamicsConfig&) const",
+          "bytes": 1312,
+          "kind": "static",
+          "file": "dynamics.su"
+        },
+        {
+          "function": "model.cpp:217:6:void espsand::sim::Model::step(const espsand::sim::InputFrame&)",
+          "bytes": 640,
+          "kind": "static",
+          "file": "model.su"
+        },
+        {
+          "function": "scene_presentation.cpp:149:20:espsand::render::PresentationResult espsand::render::ScenePresentation::render(const espsand::sim::World&, uint64_t, const espsand::render::PresentationConfig&, const espsand::render::OverlayFrame&)",
+          "bytes": 576,
+          "kind": "static",
+          "file": "scene_presentation.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:150:6:void espsand::sim::{anonymous}::diffuse(std::array<unsigned char, 256>&, int)",
+          "bytes": 544,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "material_scenes.cpp:274:20:espsand::sim::MaterialSceneStats espsand::sim::MaterialScene::before_dynamics(espsand::sim::MaterialSceneTickContext)",
+          "bytes": 336,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:989:6:void espsand::sim::EcologyScene::update_metabolism(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 320,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:703:6:void espsand::sim::EcologyScene::update_organisms(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 224,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:195:6:bool espsand::sim::{anonymous}::rain(espsand::sim::World&, int)",
+          "bytes": 208,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "moss_garden_scene.cpp:315:6:void espsand::sim::MossGardenScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&)",
+          "bytes": 208,
+          "kind": "static",
+          "file": "moss_garden_scene.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:408:6:void espsand::sim::EcologyScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&, espsand::sim::EcologyKind)",
+          "bytes": 192,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "energetic_scenes.cpp:302:6:void espsand::sim::OilFireScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&) const",
+          "bytes": 192,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "lava_water_scene.cpp:178:6:void espsand::sim::LavaWaterScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&) const",
+          "bytes": 192,
+          "kind": "static",
+          "file": "lava_water_scene.su"
+        },
+        {
+          "function": "material_scenes.cpp:181:6:bool espsand::sim::MaterialScene::inject(espsand::sim::MaterialSceneTickContext, int, int, espsand::sim::MaterialId, int16_t, espsand::sim::MaterialSceneStats&, uint8_t)",
+          "bytes": 192,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "material_scenes.cpp:25:6:void espsand::sim::{anonymous}::place(espsand::sim::World&, int, int, espsand::sim::MaterialId, int16_t, uint8_t, uint8_t)",
+          "bytes": 192,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:1107:19:espsand::sim::EcologySceneStats espsand::sim::EcologyScene::before_dynamics(espsand::sim::EcologyTickContext)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:1166:6:bool espsand::sim::EcologyScene::invariants_hold(const espsand::sim::World&) const",
+          "bytes": 176,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "energetic_scenes.cpp:228:6:void espsand::sim::SodiumWaterScene::initialize(espsand::sim::World&, espsand::sim::Pcg32&) const",
+          "bytes": 176,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "material_scenes.cpp:428:6:void espsand::sim::MaterialScene::after_dynamics(espsand::sim::MaterialSceneTickContext, espsand::sim::MaterialSceneStats&)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "material_scenes.cpp:470:6:bool espsand::sim::MaterialScene::invariants_hold(const espsand::sim::World&) const",
+          "bytes": 176,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "model.cpp:340:6:bool espsand::sim::Model::invariants_hold() const",
+          "bytes": 176,
+          "kind": "static",
+          "file": "model.su"
+        },
+        {
+          "function": "scene_limits.hpp:15:22:uint16_t espsand::sim::material_cell_count(const espsand::sim::World&, espsand::sim::MaterialId)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "lava_water_scene.su"
+        },
+        {
+          "function": "scene_limits.hpp:15:22:uint16_t espsand::sim::material_cell_count(const espsand::sim::World&, espsand::sim::MaterialId)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "moss_garden_scene.su"
+        },
+        {
+          "function": "scene_limits.hpp:22:13:bool espsand::sim::can_add_product_material(const espsand::sim::World&, espsand::sim::MaterialId, uint16_t)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "scene_limits.hpp:22:13:bool espsand::sim::can_add_product_material(const espsand::sim::World&, espsand::sim::MaterialId, uint16_t)",
+          "bytes": 176,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "world.cpp:76:6:bool espsand::sim::World::invariants_hold() const",
+          "bytes": 176,
+          "kind": "static",
+          "file": "world.su"
+        },
+        {
+          "function": "input_accumulator.cpp:46:6:void espsand::runtime::InputAccumulator::submit_motion(const espsand::input::MotionSnapshot&, uint64_t)",
+          "bytes": 160,
+          "kind": "static",
+          "file": "input_accumulator.su"
+        },
+        {
+          "function": "input_accumulator.cpp:79:6:void espsand::runtime::InputAccumulator::submit_touch(const espsand::io::TouchFrame&)",
+          "bytes": 160,
+          "kind": "static",
+          "file": "input_accumulator.su"
+        },
+        {
+          "function": "lava_water_scene.cpp:215:21:espsand::sim::LavaWaterSceneStats espsand::sim::LavaWaterScene::before_dynamics(espsand::sim::LavaWaterTickContext) const",
+          "bytes": 144,
+          "kind": "static",
+          "file": "lava_water_scene.su"
+        },
+        {
+          "function": "material_scenes.cpp:197:6:bool espsand::sim::MaterialScene::inject_near(espsand::sim::MaterialSceneTickContext, int, int, int, espsand::sim::MaterialId, int16_t, espsand::sim::MaterialSceneStats&)",
+          "bytes": 144,
+          "kind": "static",
+          "file": "material_scenes.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:1025:6:void espsand::sim::EcologyScene::disturb(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 128,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:580:6:void espsand::sim::EcologyScene::update_biomass(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 128,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "moss_garden_scene.cpp:354:22:espsand::sim::MossGardenSceneStats espsand::sim::MossGardenScene::before_dynamics(espsand::sim::MossGardenTickContext)",
+          "bytes": 128,
+          "kind": "static",
+          "file": "moss_garden_scene.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:1120:6:void espsand::sim::EcologyScene::after_dynamics(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 112,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "energetic_scenes.cpp:263:23:espsand::sim::SodiumWaterSceneStats espsand::sim::SodiumWaterScene::before_dynamics(espsand::sim::{anonymous}::TickContext) const",
+          "bytes": 112,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "input_accumulator.cpp:122:17:espsand::sim::InputFrame espsand::runtime::InputAccumulator::consume(uint64_t)",
+          "bytes": 112,
+          "kind": "static",
+          "file": "input_accumulator.su"
+        },
+        {
+          "function": "ecology_scenes.cpp:528:6:void espsand::sim::EcologyScene::update_environment(espsand::sim::EcologyTickContext, espsand::sim::EcologySceneStats&)",
+          "bytes": 96,
+          "kind": "static",
+          "file": "ecology_scenes.su"
+        },
+        {
+          "function": "energetic_scenes.cpp:287:6:void espsand::sim::SodiumWaterScene::after_dynamics(espsand::sim::{anonymous}::TickContext, espsand::sim::SodiumWaterSceneStats&) const",
+          "bytes": 96,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "energetic_scenes.cpp:364:6:void espsand::sim::OilFireScene::after_dynamics(espsand::sim::{anonymous}::TickContext, espsand::sim::OilFireSceneStats&) const",
+          "bytes": 96,
+          "kind": "static",
+          "file": "energetic_scenes.su"
+        },
+        {
+          "function": "lava_water_scene.cpp:255:6:void espsand::sim::LavaWaterScene::after_dynamics(espsand::sim::LavaWaterTickContext, espsand::sim::LavaWaterSceneStats&) const",
+          "bytes": 96,
+          "kind": "static",
+          "file": "lava_water_scene.su"
+        }
+      ]
+    }
+  },
+  "git_commit": "eebe1bc9a443e182c1bfdf634b48677aacd414d8",
+  "working_tree_dirty": false,
+  "source_paths": [
+    "lib/espsand_core/src/axis_transform.cpp",
+    "lib/espsand_core/src/button_gesture.cpp",
+    "lib/espsand_core/src/diagnostic_controller.cpp",
+    "lib/espsand_core/src/dynamics.cpp",
+    "lib/espsand_core/src/ecology_scenes.cpp",
+    "lib/espsand_core/src/energetic_scenes.cpp",
+    "lib/espsand_core/src/foundation.cpp",
+    "lib/espsand_core/src/input_accumulator.cpp",
+    "lib/espsand_core/src/input_frame.cpp",
+    "lib/espsand_core/src/lava_water_scene.cpp",
+    "lib/espsand_core/src/material_scenes.cpp",
+    "lib/espsand_core/src/model.cpp",
+    "lib/espsand_core/src/moss_garden_scene.cpp",
+    "lib/espsand_core/src/motion_interpreter.cpp",
+    "lib/espsand_core/src/output_limiter.cpp",
+    "lib/espsand_core/src/prng.cpp",
+    "lib/espsand_core/src/product_view.cpp",
+    "lib/espsand_core/src/scene_effects.cpp",
+    "lib/espsand_core/src/scene_presentation.cpp",
+    "lib/espsand_core/src/touch_normalizer.cpp",
+    "lib/espsand_core/src/touch_semantics.cpp",
+    "lib/espsand_core/src/world.cpp",
+    "lib/espsand_core/src/world_renderer.cpp",
+    "lib/espsand_core/include/espsand/core/foundation.hpp",
+    "lib/espsand_core/include/espsand/input/axis_transform.hpp",
+    "lib/espsand_core/include/espsand/input/button_gesture.hpp",
+    "lib/espsand_core/include/espsand/input/motion_interpreter.hpp",
+    "lib/espsand_core/include/espsand/input/touch_normalizer.hpp",
+    "lib/espsand_core/include/espsand/input/touch_semantics.hpp",
+    "lib/espsand_core/include/espsand/io/interfaces.hpp",
+    "lib/espsand_core/include/espsand/io/null_touch_zones.hpp",
+    "lib/espsand_core/include/espsand/io/touch_types.hpp",
+    "lib/espsand_core/include/espsand/io/types.hpp",
+    "lib/espsand_core/include/espsand/render/output_limiter.hpp",
+    "lib/espsand_core/include/espsand/render/product_view.hpp",
+    "lib/espsand_core/include/espsand/render/scene_effects.hpp",
+    "lib/espsand_core/include/espsand/render/scene_presentation.hpp",
+    "lib/espsand_core/include/espsand/render/world_renderer.hpp",
+    "lib/espsand_core/include/espsand/runtime/diagnostic_controller.hpp",
+    "lib/espsand_core/include/espsand/runtime/input_accumulator.hpp",
+    "lib/espsand_core/include/espsand/runtime/periodic_deadline.hpp",
+    "lib/espsand_core/include/espsand/sim/dynamics.hpp",
+    "lib/espsand_core/include/espsand/sim/ecology_scenes.hpp",
+    "lib/espsand_core/include/espsand/sim/energetic_scenes.hpp",
+    "lib/espsand_core/include/espsand/sim/input_frame.hpp",
+    "lib/espsand_core/include/espsand/sim/lava_water_scene.hpp",
+    "lib/espsand_core/include/espsand/sim/material_scenes.hpp",
+    "lib/espsand_core/include/espsand/sim/materials.hpp",
+    "lib/espsand_core/include/espsand/sim/model.hpp",
+    "lib/espsand_core/include/espsand/sim/moss_garden_scene.hpp",
+    "lib/espsand_core/include/espsand/sim/prng.hpp",
+    "lib/espsand_core/include/espsand/sim/scene_limits.hpp",
+    "lib/espsand_core/include/espsand/sim/work_budget.hpp",
+    "lib/espsand_core/include/espsand/sim/world.hpp",
+    "test/test_product_anthology/test_main.cpp",
+    "test/test_product_admission/test_main.cpp",
+    "test/test_advanced_materials/test_main.cpp",
+    "test/test_ecology_scenes/test_main.cpp",
+    "test/test_runtime_delivery/test_main.cpp",
+    "test/test_output_exact/test_main.cpp",
+    "test/test_presentation/test_main.cpp",
+    "test/test_simulation_core/test_main.cpp"
+  ],
+  "unity_directory": "/home/runner/work/ESPsand/ESPsand/.pio/libdeps/native/Unity/src",
+  "unity_version": "2.6.1",
+  "sanitizer_environment": {
+    "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1:strict_string_checks=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  },
+  "project_compile_flags": [
+    "-std=c++17",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-fsanitize=address,undefined,float-cast-overflow",
+    "-fno-sanitize-recover=all",
+    "-fno-omit-frame-pointer",
+    "-fno-pie"
+  ],
+  "leak_sanitizer": {
+    "enabled": true,
+    "available": true
+  },
+  "runtime_probe": {
+    "returncode": 0,
+    "wall_seconds": 0.1194562889999986,
+    "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/runtime-probe.log",
+    "command": [
+      "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/runtime_probe"
+    ],
+    "available": true
+  },
+  "shared_core_build": {
+    "returncode": 0,
+    "wall_seconds": 7.975161060000005,
+    "log": "/home/runner/work/ESPsand/ESPsand/.build/sanitizers/shared-core-build.log",
+    "command": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O1",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-fsanitize=address,undefined,float-cast-overflow",
+      "-fno-sanitize-recover=all",
+      "-fno-omit-frame-pointer",
+      "-fno-pie",
+      "-I/home/runner/work/ESPsand/ESPsand/lib/espsand_core/include",
+      "-c",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/axis_transform.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/button_gesture.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/diagnostic_controller.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/dynamics.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/ecology_scenes.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/energetic_scenes.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/foundation.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_accumulator.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/input_frame.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/lava_water_scene.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/material_scenes.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/model.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/moss_garden_scene.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/motion_interpreter.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/output_limiter.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/prng.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/product_view.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/scene_effects.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/scene_presentation.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/touch_normalizer.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/touch_semantics.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world.cpp",
+      "/home/runner/work/ESPsand/ESPsand/lib/espsand_core/src/world_renderer.cpp"
+    ]
+  },
+  "compiled_inputs_unchanged": true,
+  "tests": 92,
+  "campaign_wall_seconds": 51.58308955199999
+}

@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: espsand-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLATFORMIO_SETTING_ENABLE_TELEMETRY: "no"
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -17,6 +24,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,7 +36,85 @@ jobs:
           cache-dependency-path: requirements-dev.txt
 
       - name: Install pinned development tools
-        run: python -m pip install -r requirements-dev.txt
+        run: python -m pip install -r requirements-dev.txt -r requirements-preview.txt
 
       - name: Run reproducible verification
         run: python tools/ci.py
+
+      - name: Qualify core memory safety and compiler stack frames
+        run: python tools/sanitizer_campaign.py
+
+      - name: Capture native scene sequences
+        run: python tools/capture_preview.py --output .build/captures --ticks 0,60,180,600,1800 --pattern handling --animate
+
+      - name: Package exact-source firmware
+        run: python tools/package_firmware.py
+
+      - name: Upload firmware and native captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: espsand-firmware-and-captures-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            .build/delivery/
+            .build/captures/
+            .build/firmware-build-receipt.json
+            .build/sanitizers/report.json
+            .build/sanitizers/*.log
+            .build/sanitizers/stack-host/*.su
+            .build/sanitizers/stack-host/*.json
+            .build/sanitizers/stack-host/*.log
+            .build/sanitizers/stack-xtensa/*.su
+            .build/sanitizers/stack-xtensa/*.json
+            .build/sanitizers/stack-xtensa/*.log
+          retention-days: 30
+
+  offline-evaluator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out exact source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned official Emscripten SDK
+        run: |
+          git clone --depth 1 --branch 3.1.74 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/espsand-emsdk"
+          test "$(git -C "$RUNNER_TEMP/espsand-emsdk" rev-parse HEAD)" = "3d6d8ee910466516a53e665b86458faa81dae9ba"
+          "$RUNNER_TEMP/espsand-emsdk/emsdk" install 3.1.74
+          "$RUNNER_TEMP/espsand-emsdk/emsdk" activate 3.1.74
+
+      - name: Build and qualify offline evaluator
+        run: |
+          source "$RUNNER_TEMP/espsand-emsdk/emsdk_env.sh"
+          python tools/build_wasm.py --output .build/wasm
+          python tools/test_wasm.py --build-dir .build/wasm --output .build/wasm/parity.json
+
+      - name: Install pinned browser qualification tools
+        run: |
+          python -m pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Exercise native and offline browser controls
+        run: |
+          python tools/browser_smoke.py --output .build/browser-native
+          python tools/browser_smoke.py --html .build/wasm/index.html --output .build/browser-offline
+
+      - name: Upload standalone evaluator and parity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: espsand-offline-evaluator-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            .build/wasm/index.html
+            .build/wasm/build.json
+            .build/wasm/parity.json
+            .build/browser-native/
+            .build/browser-offline/
+          retention-days: 30

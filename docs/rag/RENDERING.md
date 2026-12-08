@@ -1,142 +1,112 @@
-# ESPsand v0 rendering and LED-output policy
+# ESPsand rendering and LED-output policy
 
-## Goal
+## Purpose and shared presentation
 
-Make 64 LEDs imply a richer, causally legible world while using the panel's strongest perceived dynamic range efficiently and keeping every physical frame behind one centralized load limiter.
+The 64 LEDs present material identity, motion, reactions and biological activity from a deterministic world. The current anthology contains twenty product scenes; [SCENES.md](SCENES.md) defines their behaviour and interventions.
 
-## Internal-to-display mapping
-
-The deterministic 16x16 simulation maps to the physical 8x8 display through 2x2 logical aggregation.
-
-Beauty rendering combines:
-
-- mass-weighted material colour;
-- explicit 1/4..4/4 logical coverage scaling;
-- important-minority preservation;
-- bounded temperature/energy contribution;
-- deterministic world-locked structural contrast from boundaries, motion and stable coordinates.
-
-The coverage correction is important: one occupied logical subcell no longer projects nearly as strongly as four occupied subcells. Thin streams, particles, shorelines and sparse pockets therefore remain visibly thinner than fully occupied material.
-
-Rendering remains a pure projection. It does not advance the model or consume model PRNG state.
-
-## Ordinary luminance domain — 0..127
-
-Physical-board feedback shows that this LED chain has substantially more useful perceived differentiation at low code values than in the upper portion of 8-bit output.
-
-Beauty mode therefore defines a perceptual ordinary domain:
+Firmware and both evaluators share the C++ presentation path:
 
 ```text
-ordinary centre ~= 63 / 255
-ordinary maximum = 127 / 255
+Model world + bounded organism/reaction state
+  -> WorldRenderer
+  -> ScenePresentation persistence and causal overlays
+  -> OutputLimiter decision
+  -> exact output-code preview, or MatrixOutput on the board
 ```
 
-After the existing logical HDR/tone-map, coverage and structural shading, non-energetic Beauty channels are compressed approximately in half and clamped to 127. This means an old midrange value around 126 maps close to 63, while an old full-scale ordinary value maps to 127.
+`product_presentation()` and `product_overlays()` supply shared scene settings. The native evaluator compiles the core and preview bridge directly; the standalone evaluator compiles those same files with Emscripten. JavaScript supplies controls and draws returned pixels. There is no separate simulation or palette implementation. `WorldRenderer::inspect_cell()` supplies the internal inspector colours.
 
-The values 63 and 127 are **artistic/display code landmarks**, not measured luminance, electrical current or thermal limits.
+Rendering never advances the model, consumes its PCG32 stream, or contributes history to `Model::state_hash()`. Each comparison mode owns a separate presenter, so selecting a comparison cannot alter the product view.
 
-Ordinary examples include settled water, oil, moss, crust, smoke and other non-hot material state.
+## Coverage and optional subpixel projection
 
-## Pseudo-HDR domain — 128..255
+The production world remains 16x16. Default `ProjectionMode::kCoverage` combines each 2x2 logical block into one LED using mass-weighted material colour, explicit one-quarter through full coverage, important-minority preservation, bounded temperature/state contributions, and deterministic structural contrast from boundaries, real motion and stable coordinates. One occupied subcell therefore projects more thinly than a filled block.
 
-Beauty values above 127 are reserved for sparse causal state that benefits from conspicuous contrast. Current eligibility is deliberately narrow:
+The accepted coverage path and palette behaviour for original materials are retained. The renderer comparison tool checks 16,000 deterministic frames against the accepted `fd509bf` renderer using original material IDs and applicable legacy states; this does not claim equality for newly introduced material or biological states.
 
-- fire;
-- sufficiently hot lava;
-- sufficiently hot steam;
-- reaction highlights applied by runtime;
-- high-contrast mite overlays.
+`ProjectionMode::kSubpixel` is an opt-in comparison. It distributes logical-cell contributions between neighbouring LEDs, carries coverage down to zero, folds edge contributions into the visible matrix, and restricts emissive promotion to principal contributions. Half-LED motion can appear more continuous, with a wider, softer footprint. The product default remains coverage.
 
-The base renderer tracks how many physical pixels enter this pseudo-HDR domain through `RenderStats::pseudo_hdr_pixels`.
+The 15-cell material cap applies to either projection. Under coverage, one material cell belongs to one output block; under subpixel projection it can contribute to several LEDs. Logical population and optical footprint must therefore be reported separately. Both paths use the same output limiter.
 
-The upper half is called **pseudo-HDR** because it is only a perceptual/artistic allocation inside an 8-bit LED code range. It is not HDR in a calibrated photometric sense.
+The alternative-grid study compiles the actual dynamics at 8x8, 16x16 and 32x32 through isolated header overlays. It leaves production resolution unchanged. The 32x32 variant increases memory and loses visibility under the unchanged 15-cell cap; raising its population to recover area violates that content constraint. The retained 16x16 grid and both optical projections can be examined without increasing firmware population limits.
 
-## Structural contrast without decorative noise
+## Ordinary and emissive code domains
 
-Water, oil, lava and moss receive low-amplitude deterministic variation based on:
-
-- stable matrix position/material identity;
-- same-material neighboring blocks;
-- actual logical motion proxies.
-
-No random twinkle, timestamp noise or PRNG draw is added by rendering. A fixed world always produces the same Beauty frame.
-
-The intended balance is coherent material with visible internal structure—not monolithic colour slabs and not random confetti.
-
-## Temporal persistence
-
-`scene_effects::blend_with_previous` still blends each current base frame with the previous base frame using scene-specific fixed integer weights. This reduces 60 Hz cell-churn and makes motion easier to follow.
-
-Current previous-frame weights remain approximately:
-
-- Lava + Water: 56;
-- Sodium-like + Water: 48;
-- Oil + Fire: 64;
-- Moss Garden: 96.
-
-History is runtime presentation state only. It resets on scene reset/change and never feeds into `Model`, PRNG, dynamics or hashes.
-
-Reaction highlights and mite overlays are applied after persistence, so they remain crisp and do not leave artificial trails.
-
-## Product output scalar and centralized physical limiter
-
-The old global product scalar request of roughly 26–28/255 and provisional 32/255 scalar ceiling would collapse the new 0..255 Beauty-domain distinction before it reached the LEDs. Product runtime therefore now requests the full scalar value **255**, and the default scalar ceiling permits 255.
-
-This does **not** mean a dense 255 frame is considered safe.
-
-Every frame still passes through:
+Accepted physical-tuning records motivated the ordinary Beauty-domain landmarks:
 
 ```text
-WorldRenderer / overlays
- -> MatrixOutput
- -> OutputLimiter
- -> LEDs
+ordinary centre approximately 63 / 255
+ordinary maximum 127 / 255
 ```
 
-The mandatory aggregate frame-load envelope remains:
+These are artistic code values, not measured luminance, current or temperature limits. Logical tone mapping, coverage and structural shading feed an ordinary range capped at 127 per channel. Water, oil, moss, crust, smoke and new non-hot materials remain in this range.
+
+Values 128..255 are reserved for sparse causal accents: fire, sufficiently hot lava/steam, actual reaction highlights and eligible organism markers. This is an allocation within 8-bit RGB, called pseudo-HDR in the code; it is not calibrated photometric HDR. `RenderStats::pseudo_hdr_pixels` counts base-renderer accents; presentation statistics include final overlays.
+
+Root/mycelium uptake colour uses actual auxiliary state. Biofilm excitation colour reflects physiological activity. The ecology dormancy flag attenuates biomass before tone mapping without altering the legacy Moss Garden flag. Dormant organisms receive reduced strength and ordinary-domain treatment. No rendering oscillator invents metabolic activity.
+
+Structural variation remains deterministic and low amplitude. Rendering adds no random twinkle, timestamp noise or PRNG draws.
+
+## Temporal presentation and organism motion
+
+`ScenePresentation` supports three temporal modes:
+
+| Mode | Behaviour |
+| --- | --- |
+| `kRaw` | Current material projection and causal overlays, without persistence. |
+| `kLegacy` | Accepted fixed integer blending of successive base frames. |
+| `kMotion` | Immediate new arrivals/material changes; persistence within the same material; finite afterglow after departure. |
+
+The original four scenes preserve these exact settings:
+
+| Scene | Exposure, Q8 | Previous-frame weight | Mode |
+| --- | ---: | ---: | --- |
+| Lava + Water | 320 | 56 | Legacy |
+| Sodium-like + Water | 340 | 48 | Legacy |
+| Oil + Fire | 300 | 64 | Legacy |
+| Moss Garden | 300 | 96 | Legacy |
+
+New material scenes use exposure 300 and motion persistence 56. New ecology scenes use exposure 300 and motion persistence 72. Every product scene requests scalar 255 behind the mandatory limiter.
+
+The ordinary ceiling describes current base shading. Accepted legacy blending can briefly retain an earlier energetic contribution when ordinary material enters the same LED block. Its original blend remains unchanged; the final aggregate limiter still applies.
+
+Motion presentation admits fresh material, identity changes and new energetic state immediately. It caps history weight at 192, floors departing-pixel decay so the last code step reaches black, and limits afterglow to ordinary codes. Base-material history excludes reaction flashes and organism overlays.
+
+Up to eight organism markers use bounded Q8 model positions. Bilinear LED contributions reveal subcell motion while material projection remains coverage based. Legacy Moss Garden mites retain their crisp placement and original colour formula.
+
+Repeated rendering at the same tick is idempotent. Callers reset the presenter on scene, seed or mode changes; backward seeking or a gap greater than eight model ticks also clears history. History uses fixed storage and never feeds simulation state.
+
+## Exact output arithmetic and the 4096 envelope
+
+The accepted product request and default scalar ceiling are both 255. The mandatory aggregate policy remains **4096 dimensionless output-code load units**. Dense frames are reduced automatically; sparse accents can retain requested code values when their aggregate fits the envelope.
+
+The pinned Adafruit NeoPixel driver stores brightness internally as `b + 1`, using zero as the unscaled sentinel:
 
 ```text
-4096 dimensionless post-brightness load units
+output_channel(c, b) = c                         when b == 255
+output_channel(c, b) = (c * (b + 1)) >> 8        otherwise
 ```
 
-Dense/high-energy frames automatically receive a lower applied scalar when necessary. Sparse pseudo-HDR pixels may reach the full code range when the aggregate frame remains inside that envelope.
+`OutputLimiter` retains the earlier rounded aggregate estimate and also sums these exact emitted RGB codes. A bounded binary search tightens the scalar when necessary until both measures satisfy policy. `OutputDecision::emitted_frame_load` reports the exact code sum; `estimated_frame_load` preserves the previous diagnostic. Zero load budget remains fail-dark.
 
-The 4096-unit policy is still a conservative software development envelope, not a measured current or temperature rating.
+For example, 184 channels at code 227 with scalar 25 have an aggregate estimate of 4095, but actual quantized channels sum to 4232. The corrected limiter selects scalar 24, producing 4048 emitted code units. The policy itself has not increased.
 
-## Sparse population complements pseudo-HDR
+`ScenePresentation::frame` contains requested codes. Firmware submits it and the requested scalar to `MatrixOutput`, the sole physical driver gateway. `limited_frame` is the evaluator's exact driver-code preview; submitting that to the physical gateway would incorrectly apply brightness twice.
 
-The shared product-scene material limit is 15 logical cells per material. This reduces large resting blocks and also makes the upper pseudo-HDR range naturally sparse: hot/reactive state is local rather than a panel-wide brightness field.
+The 4096 envelope remains a conservative software development policy. Arithmetic checks do not measure current, thermal margin or optical response. [POWER_POLICY.md](../hardware/POWER_POLICY.md), the board profile and accepted calibration records remain authoritative; this work claims no new physical qualification.
 
-CI checks the material population rule over a 720-tick resting run for every product scene.
+## Diagnostics and evidence
 
-## Diagnostic modes
+Material ID, Temperature and Mass are deterministic tooling views, outside the ordinary Beauty-domain artistic convention. The evaluator identifies its before-limiter comparison as diagnostic; normal product/comparison frames use the shared limiter.
 
-Material ID, Temperature and Mass diagnostic projections remain deterministic and are not constrained to the ordinary Beauty-domain 0..127 convention. They are tooling views, not normal product presentation.
+Tests cover ordinary/HDR separation, low-coverage visibility, minority preservation, history reset, finite afterglow, Q8 motion, dormancy/activity contrast and independence from model hashes. Limiter tests enumerate all channel/scalar pairs and exercise adversarial mixed frames against the actual driver transform. Native/WebAssembly qualification compares complete deterministic snapshots and all six returned LED frames, excluding only measured execution timings.
 
-## Physical validation required
+Reproduce the renderer comparison with:
 
-Automated tests prove code-domain rules and limiter arithmetic. They do not prove subjective brightness quality or electrical/thermal safety.
+```sh
+python tools/renderer_benchmark.py --output .build/renderer-comparison.json
+```
 
-After flashing this tuning pass, check specifically:
+The result records source identity, compiler, semantic equivalence and interleaved host CPU timings. Dense mixed-material worlds can trade extra work for sparse-scene savings; host measurements must be labelled as such. Firmware builds and bounded storage establish a runnable candidate, not measured ESP32 frame times.
 
-- ordinary water/oil/moss/crust occupy a comfortable low-luminance range with useful gradation around the first ~80 code steps;
-- 127 feels like a sensible maximum for non-energetic material;
-- fire/hot lava/reaction flashes are clearly brighter without dominating the whole matrix;
-- pseudo-HDR remains spatially sparse;
-- the aggregate limiter still reports requested/applied/load state and intervenes on dense frames;
-- no reset, USB instability, colour shift or undesirable heating appears in a sustained multi-scene soak.
-
-Do not turn the new 255 scalar allowance into an electrical safety claim. Measured current/temperature evidence is still required before certifying or relaxing the aggregate-load policy.
-
-## Automated evidence
-
-Host coverage now requires:
-
-- ordinary Beauty channels stay at or below 127;
-- representative ordinary water/oil remain visible in the low range;
-- hot fire/lava may exceed 127;
-- pseudo-HDR pixel counting is deterministic;
-- a sparse one-pixel full-code frame can retain scalar 255 under the default limiter;
-- an explicitly dense white frame is load-limited;
-- zero load budget still fails dark;
-- all existing renderer determinism/palette/coverage tests remain green.
+Actual native captures are output-code evidence. Short releases need closely spaced frames: Ember Vein's first front can rise and fade between tick 0 and tick 30, so tick-60 sampling can miss it. Subjective LED readability, sensor sensitivity, current and temperature require an attended owner-board session under the existing safeguards.

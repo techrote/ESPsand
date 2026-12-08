@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "runtime": "WebAssembly",
+  "checks": [
+    "Loaded all 20 scenes in the actual browser UI",
+    "Lossless seed above 2^53, exact +1/+60 stepping and same-seed reset",
+    "Selected and painted all 8 comparison modes",
+    "Switched through every scene with valid state and limited output",
+    "Recorded real pointer/button tilt, shake, tap, pinch and held coarse touch",
+    "Downloaded then imported a replay; final model hash verified in the UI",
+    "Long-BOOT equivalent advanced exactly one scene and wrapped uint64 seed",
+    "Desktop and narrow viewport screenshots; no horizontal page overflow",
+    "No browser JavaScript errors or external network requests"
+  ],
+  "browser_errors": [],
+  "physical_observations": false,
+  "browser": "131.0.6778.33",
+  "core_fingerprint": "d7a5261b411b0f1559d5e6323ef4248c177094cc84dc56474613043334e53cd4",
+  "replay_ticks": 23,
+  "replay_final_hash": "d76686c731b44e98",
+  "passed": true,
+  "wall_seconds": 4.157,
+  "blocked_external_requests": []
+}

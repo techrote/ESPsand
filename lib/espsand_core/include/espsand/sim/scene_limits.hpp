@@ -8,9 +8,8 @@
 namespace espsand::sim {
 
 // Product scenes intentionally keep every individual material below 16 logical cells.
-// This is stricter than the physical requirement because one logical cell can affect at most
-// one physical 2x2 aggregate, so the same material can never occupy 16 or more LEDs solely
-// through scene-owned creation/growth.
+// This is a logical composition limit, not a count of illuminated physical LEDs.
+// Fractional projection, organism markers and temporal persistence may illuminate neighbours.
 inline constexpr std::uint16_t kProductMaterialCellLimit = 15U;
 
 inline std::uint16_t material_cell_count(const World& world, MaterialId material) noexcept {

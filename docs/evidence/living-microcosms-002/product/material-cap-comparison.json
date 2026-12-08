@@ -1,0 +1,29 @@
+{
+  "post_fingerprint": "d7a5261b411b0f1559d5e6323ef4248c177094cc84dc56474613043334e53cd4",
+  "pre_fingerprints": [
+    "ece649620faf3e4ae0566c7b1245c8057f375f2938a93f665a96f3371109da37"
+  ],
+  "case_count": 17,
+  "frame_count": 86,
+  "all_equal": true,
+  "different": [],
+  "old_seed": 3842019335,
+  "ember_seed": 7,
+  "projection": "Integrated NativeCore / ProductView, budgets12, standard scene presentation",
+  "ordinary_ticks": [
+    0,
+    60,
+    180,
+    600,
+    1800
+  ],
+  "ember_ticks": [
+    0,
+    6,
+    12,
+    18,
+    24,
+    30
+  ],
+  "scope": "Exact LED bytes checked; not target LED observation or device timing."
+}
